@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>StockPilot AI</title>
-<meta name="description" content="StockPilot AI - prototype quản lý vận hành F&amp;B: dự báo, mua hàng, nhận hàng, tồn kho, báo cáo tài chính và hỗ trợ thuế.">
+<meta name="description" content="StockPilot AI - F&amp;B operations prototype: forecasting, purchasing, goods receipt, inventory, financial reports and tax compliance.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 
@@ -24,18 +24,18 @@
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 </style>
 
-<!-- React 18, ReactDOM, Lucide icons, Babel (biên dịch JSX ngay trên trình duyệt) -->
+<!-- React 18, ReactDOM, Lucide icons, Babel (compiles JSX in the browser) -->
 <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
 <script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
-<script>window.react = window.React; /* lucide-react UMD đọc biến global "react" */</script>
+<script>window.react = window.React; /* the lucide-react UMD build reads the global "react" */</script>
 <script src="https://unpkg.com/lucide-react@0.460.0/dist/umd/lucide-react.min.js"></script>
 <script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
 </head>
 <body class="font-sans antialiased">
-<div id="root"><p style="padding:24px;font-family:system-ui">Đang tải StockPilot AI…</p></div>
+<div id="root"><p style="padding:24px;font-family:system-ui">Loading StockPilot AI…</p></div>
 
 <script type="text/babel" data-presets="react">
-/* StockPilot AI – prototype F&B (React + Tailwind + Lucide). Dữ liệu mẫu, không cần backend. */
+/* StockPilot AI – F&B operations prototype (React + Tailwind + Lucide). Sample data, no backend required. */
 const { useState, useMemo, useEffect } = React;
 const {
   LayoutDashboard, Boxes, BrainCircuit, ShoppingCart, BarChart3, Settings, AlertTriangle,
@@ -44,23 +44,23 @@ const {
   ChefHat, Users, Layers, PieChart, Receipt, ShieldCheck, Download, Copy, Calculator, Info, CalendarDays,
 } = LucideReact;
 
-/* ============================ DỮ LIỆU MẪU ============================ */
+/* ============================ SAMPLE DATA ============================ */
 const OUTLETS = [
-  { id: "O1", name: "Outlet 01", area: "Quận 1" },
-  { id: "O2", name: "Outlet 02", area: "Quận 7" },
+  { id: "O1", name: "Outlet 01", area: "District 1" },
+  { id: "O2", name: "Outlet 02", area: "District 7" },
 ];
 
-// Giá nhập tham chiếu (đ / đơn vị gốc) lấy từ nhà cung cấp chính
+// Reference purchase price (VND / base unit) from the primary supplier
 const INGREDIENTS = [
-  { id: "BT", name: "Black tea", vn: "Trà đen", unit: "kg", supplierId: "S1" },
-  { id: "FM", name: "Fresh milk", vn: "Sữa tươi", unit: "L", supplierId: "S2" },
-  { id: "TP", name: "Tapioca pearls", vn: "Trân châu", unit: "kg", supplierId: "S3" },
-  { id: "SG", name: "Sugar", vn: "Đường", unit: "kg", supplierId: "S3" },
-  { id: "MP", name: "Matcha powder", vn: "Bột matcha", unit: "kg", supplierId: "S1" },
+  { id: "BT", name: "Black tea", vn: "Assam black tea leaves", unit: "kg", supplierId: "S1" },
+  { id: "FM", name: "Fresh milk", vn: "Whole fresh milk", unit: "L", supplierId: "S2" },
+  { id: "TP", name: "Tapioca pearls", vn: "Brown sugar tapioca pearls", unit: "kg", supplierId: "S3" },
+  { id: "SG", name: "Sugar", vn: "Cane sugar", unit: "kg", supplierId: "S3" },
+  { id: "MP", name: "Matcha powder", vn: "Culinary-grade matcha", unit: "kg", supplierId: "S1" },
 ];
 
 const SUPPLIERS = [
-  { id: "S1", name: "Trà Việt Co.", contact: "0901 234 567", rating: 4.8,
+  { id: "S1", name: "Tra Viet Co.", contact: "0901 234 567", rating: 4.8,
     items: [{ ingId: "BT", price: 220000, moq: 2, lead: 2 }, { ingId: "MP", price: 650000, moq: 1, lead: 3 }] },
   { id: "S2", name: "Dairy Fresh VN", contact: "0912 888 222", rating: 4.6,
     items: [{ ingId: "FM", price: 32000, moq: 20, lead: 1 }] },
@@ -69,12 +69,12 @@ const SUPPLIERS = [
 ];
 
 const MENU = [
-  { id: "MT", name: "Milk Tea", vn: "Trà sữa trân châu", price: 45000 },
-  { id: "ML", name: "Matcha Latte", vn: "Matcha latte", price: 55000 },
-  { id: "CF", name: "Coffee", vn: "Cà phê sữa", price: 35000 },
+  { id: "MT", name: "Milk Tea", vn: "Pearl milk tea", price: 45000 },
+  { id: "ML", name: "Matcha Latte", vn: "Iced matcha latte", price: 55000 },
+  { id: "CF", name: "Coffee", vn: "Vietnamese milk coffee", price: 35000 },
 ];
 
-// Định lượng theo đơn vị gốc (kg / L) cho 1 ly
+// Recipe quantity per cup in base units (kg / L)
 const RECIPES = {
   MT: [{ ingId: "BT", qty: 0.008 }, { ingId: "FM", qty: 0.15 }, { ingId: "TP", qty: 0.05 }, { ingId: "SG", qty: 0.02 }],
   ML: [{ ingId: "MP", qty: 0.005 }, { ingId: "FM", qty: 0.2 }, { ingId: "SG", qty: 0.015 }],
@@ -105,28 +105,28 @@ const initPOs = () => [
     lines: [{ ingId: "SG", qty: 10, price: 22000, received: 10 }] },
 ];
 
-// Doanh thu 7 ngày gần nhất (đ), dữ liệu mẫu
+// Revenue for the last 7 days (VND), sample data
 const REVENUE_7D = [
   { d: -7, O1: 9.4e6, O2: 7.1e6 }, { d: -6, O1: 9.9e6, O2: 7.4e6 }, { d: -5, O1: 10.6e6, O2: 7.0e6 },
   { d: -4, O1: 11.8e6, O2: 8.3e6 }, { d: -3, O1: 12.4e6, O2: 9.1e6 }, { d: -2, O1: 10.2e6, O2: 7.8e6 },
   { d: -1, O1: 10.9e6, O2: 8.2e6 },
 ];
 
-/* ============================ TIỆN ÍCH ============================ */
+/* ============================ HELPERS ============================ */
 const ing = (id) => INGREDIENTS.find((i) => i.id === id);
 const sup = (id) => SUPPLIERS.find((s) => s.id === id);
 const outletName = (id) => OUTLETS.find((o) => o.id === id)?.name;
 const supItem = (ingId) => { const s = sup(ing(ingId).supplierId); return { s, item: s.items.find((i) => i.ingId === ingId) }; };
 const unitPrice = (ingId) => supItem(ingId).item.price;
-const vnd = (n) => Math.round(n).toLocaleString("vi-VN") + " đ";
-const mVnd = (n) => (n / 1e6).toLocaleString("vi-VN", { maximumFractionDigits: 1 }) + " tr";
-const qty = (n, unit) => (Math.round(n * 100) / 100).toLocaleString("vi-VN") + (unit ? " " + unit : "");
+const vnd = (n) => Math.round(n).toLocaleString("en-US") + " ₫";
+const mVnd = (n) => (n / 1e6).toLocaleString("en-US", { maximumFractionDigits: 1 }) + "M ₫";
+const qty = (n, unit) => (Math.round(n * 100) / 100).toLocaleString("en-US") + (unit ? " " + unit : "");
 const smallUnit = (q, unit) => (unit === "kg" ? `${Math.round(q * 1000)} g` : `${Math.round(q * 1000)} ml`);
 const dateStr = (t) => { const d = new Date(t); return String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0"); };
 const daysLeft = (t) => Math.round((t - dayOffset(0)) / 864e5);
 const OPEN = ["Draft", "Approved", "Sent"];
 const FLOW = ["Draft", "Approved", "Sent", "Received"];
-const STATUS_VN = { Draft: "Nháp", Approved: "Đã duyệt", Sent: "Đã gửi NCC", Received: "Đã nhận" };
+const STATUS_VN = { Draft: "Draft", Approved: "Approved", Sent: "Sent", Received: "Received" };
 
 const statusOf = (r) => {
   const s = [];
@@ -136,20 +136,20 @@ const statusOf = (r) => {
   return s.length ? s : ["ok"];
 };
 const BADGE = {
-  short: ["Thiếu", "bg-brick/10 text-brick ring-brick/30"],
-  expiry: ["Cận date", "bg-amber-100 text-amber-800 ring-amber-300"],
-  over: ["Dư", "bg-sky-100 text-sky-800 ring-sky-300"],
-  ok: ["Ổn định", "bg-emerald-50 text-emerald-700 ring-emerald-200"],
-  Draft: ["Nháp", "bg-stone-100 text-stone-700 ring-stone-300"],
-  Approved: ["Đã duyệt", "bg-indigo-50 text-indigo-700 ring-indigo-200"],
-  Sent: ["Đã gửi NCC", "bg-amber-50 text-amber-800 ring-amber-300"],
-  Received: ["Đã nhận", "bg-emerald-50 text-emerald-700 ring-emerald-200"],
+  short: ["Low Stock", "bg-brick/10 text-brick ring-brick/30"],
+  expiry: ["Expiring Soon", "bg-amber-100 text-amber-800 ring-amber-300"],
+  over: ["Overstock", "bg-sky-100 text-sky-800 ring-sky-300"],
+  ok: ["In Stock", "bg-emerald-50 text-emerald-700 ring-emerald-200"],
+  Draft: ["Draft", "bg-stone-100 text-stone-700 ring-stone-300"],
+  Approved: ["Approved", "bg-indigo-50 text-indigo-700 ring-indigo-200"],
+  Sent: ["Sent", "bg-amber-50 text-amber-800 ring-amber-300"],
+  Received: ["Received", "bg-emerald-50 text-emerald-700 ring-emerald-200"],
 };
 const Badge = ({ k }) => (
   <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset ${BADGE[k][1]}`}>{BADGE[k][0]}</span>
 );
 
-/* ============================ KHUNG GIAO DIỆN ============================ */
+/* ============================ APP SHELL ============================ */
 const NAV = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
   { id: "inventory", label: "Inventory & Recipes", icon: Boxes },
@@ -210,10 +210,10 @@ function App() {
 
   const reset = () => {
     setInventory(initInventory()); setForecast(initForecast()); setPos(initPOs()); setReceipts([]); setHighlight([]); setSeq(5); setRecon({});
-    notify("Đã khôi phục dữ liệu demo ban đầu");
+    notify("Demo data has been reset");
   };
 
-  /* ---------- Tính toán nhu cầu nguyên liệu ---------- */
+  /* ---------- Ingredient requirement calculation ---------- */
   const requirements = useMemo(() => {
     const rows = [];
     OUTLETS.forEach((o) => {
@@ -235,7 +235,7 @@ function App() {
     return rows;
   }, [forecast, inventory, pos]);
 
-  /* ---------- Hành động ---------- */
+  /* ---------- Actions ---------- */
   const createQuickPO = (rows) => {
     const groups = {};
     rows.forEach((r) => { const k = r.supplier.id + "|" + r.outletId; (groups[k] ||= []).push(r); });
@@ -248,17 +248,17 @@ function App() {
     });
     setSeq(n);
     setPos((p) => [...created, ...p]);
-    notify(`Đã tạo ${created.length} PO nháp từ dự báo`, { label: "Xem PO", run: () => go("purchasing") });
+    notify(`Created ${created.length} draft PO${created.length > 1 ? "s" : ""} from the forecast`, { label: "View POs", run: () => go("purchasing") });
   };
 
   const advancePO = (id) => {
     setPos((p) => p.map((x) => (x.id === id ? { ...x, status: FLOW[FLOW.indexOf(x.status) + 1] } : x)));
     const po = pos.find((x) => x.id === id);
-    notify(po.status === "Draft" ? `${id} đã được duyệt` : `${id} đã gửi tới ${sup(po.supplierId).name}`);
+    notify(po.status === "Draft" ? `${id} approved` : `${id} sent to ${sup(po.supplierId).name}`);
   };
   const updatePOLine = (id, idx, val) => setPos((p) => p.map((x) => x.id !== id ? x : { ...x, lines: x.lines.map((l, i) => (i === idx ? { ...l, qty: Math.max(0, val) } : l)) }));
   const removePOLine = (id, idx) => setPos((p) => p.map((x) => x.id !== id ? x : { ...x, lines: x.lines.filter((_, i) => i !== idx) }).filter((x) => x.lines.length));
-  const deletePO = (id) => { setPos((p) => p.filter((x) => x.id !== id)); notify(`Đã hủy ${id}`); };
+  const deletePO = (id) => { setPos((p) => p.filter((x) => x.id !== id)); notify(`${id} cancelled`); };
 
   const receivePO = (id, received) => {
     const po = pos.find((x) => x.id === id);
@@ -271,7 +271,7 @@ function App() {
     setReceipts((r) => [{ id: "GR-" + (r.length + 101), poId: id, outletId: po.outletId, at: Date.now(),
       lines: po.lines.map((l, i) => ({ ingId: l.ingId, ordered: l.qty, received: received[i] || 0 })) }, ...r]);
     setHighlight(po.lines.map((l) => po.outletId + l.ingId));
-    notify(`Đã nhận hàng ${id} và cộng vào tồn kho ${outletName(po.outletId)}`, { label: "Xem tồn kho", run: () => go("inventory") });
+    notify(`${id} received and added to ${outletName(po.outletId)} inventory`, { label: "View inventory", run: () => go("inventory") });
   };
 
   const ctx = { outlet, inventory, forecast, setForecast, pos, requirements, receipts, highlight, go, createQuickPO, advancePO, updatePOLine, removePOLine, deletePO, receivePO, recon, setRecon, notify };
@@ -284,7 +284,7 @@ function App() {
       <div className="bg-ink lg:w-64 lg:flex-none"><aside className="bg-ink text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
         <div className="flex items-center gap-2.5 px-5 py-5">
           <div className="grid h-9 w-9 place-items-center rounded-lg bg-brick"><Sparkles size={19} /></div>
-          <div className="leading-tight"><div className="text-[17px] font-bold">StockPilot AI</div><div className="text-xs text-white/55">Vận hành F&amp;B thông minh</div></div>
+          <div className="leading-tight"><div className="text-[17px] font-bold">StockPilot AI</div><div className="text-xs text-white/55">Smart F&amp;B operations</div></div>
         </div>
         <nav className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-1 lg:flex-col lg:overflow-visible">
           {NAV.map((n) => (
@@ -293,15 +293,15 @@ function App() {
               <n.icon size={18} className={tab === n.id ? "text-brick" : ""} />
               <span className="whitespace-nowrap">{n.label}</span>
               {n.id === "purchasing" && openPOs > 0 && <span className="ml-auto rounded-full bg-brick px-1.5 text-xs font-bold text-white">{openPOs}</span>}
-              {n.soon && <span className="ml-auto hidden whitespace-nowrap rounded bg-white/10 px-1.5 text-[11px] text-white/60 lg:inline">Sắp có</span>}
+              {n.soon && <span className="ml-auto hidden whitespace-nowrap rounded bg-white/10 px-1.5 text-[11px] text-white/60 lg:inline">Coming soon</span>}
             </button>
           ))}
         </nav>
         <div className="hidden border-t border-white/10 p-4 lg:block">
           <button onClick={reset} className="flex min-h-[40px] w-full items-center justify-center gap-2 rounded-lg text-sm text-white/70 ring-1 ring-white/15 hover:bg-white/10 hover:text-white">
-            <RotateCcw size={15} /> Khôi phục dữ liệu demo
+            <RotateCcw size={15} /> Reset demo data
           </button>
-          <p className="mt-3 text-xs text-white/40">Dữ liệu mẫu, không kết nối backend.</p>
+          <p className="mt-3 text-xs text-white/40">Sample data, no backend connected.</p>
         </div>
       </aside></div>
 
@@ -310,12 +310,12 @@ function App() {
         <div className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-black/10 bg-stoneb/95 px-5 py-3 backdrop-blur lg:px-8">
           <div>
             <h1 className="text-xl font-bold leading-tight sm:text-2xl">{current.label}</h1>
-            <p className="text-xs text-stone-500">{new Date().toLocaleDateString("vi-VN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
+            <p className="text-xs text-stone-500">{new Date().toLocaleDateString("en-US", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
           </div>
           {!current.soon && (
             <div className="flex items-center gap-1 rounded-lg bg-white p-1 ring-1 ring-black/10">
               <Store size={16} className="mx-1.5 text-stone-500" />
-              {[{ id: "ALL", name: "Tất cả" }, ...OUTLETS].map((o) => (
+              {[{ id: "ALL", name: "All outlets" }, ...OUTLETS].map((o) => (
                 <button key={o.id} onClick={() => setOutlet(o.id)}
                   className={`min-h-[36px] rounded-md px-3 text-sm font-semibold ${outlet === o.id ? "bg-ink text-white" : "text-stone-600 hover:bg-stone-100"}`}>{o.name}</button>
               ))}
@@ -338,7 +338,7 @@ function App() {
           <CheckCircle2 size={18} className="flex-none text-emerald-400" />
           <span className="flex-1">{toast.msg}</span>
           {toast.action && <button onClick={() => { toast.action.run(); setToast(null); }} className="whitespace-nowrap font-semibold text-[#ff9b85] hover:underline">{toast.action.label}</button>}
-          <button onClick={() => setToast(null)} aria-label="Đóng" className="text-white/60 hover:text-white"><X size={16} /></button>
+          <button onClick={() => setToast(null)} aria-label="Close" className="text-white/60 hover:text-white"><X size={16} /></button>
         </div>
       )}
     </div>
@@ -366,42 +366,42 @@ function Dashboard({ outlet, inventory, forecast, pos, requirements, go }) {
 
   const actions = [
     needRows.length
-      ? { icon: BrainCircuit, tone: "brick", title: `Bổ sung ${needRows.length} nguyên liệu cho ngày mai`,
-          desc: `Theo dự báo, cần mua ${needRows.slice(0, 3).map((r) => `${r.ing.name} (${outletName(r.outletId)})`).join(", ")}${needRows.length > 3 ? "…" : ""}. Giá trị ước tính ${vnd(needValue)}.`,
-          cta: "Mở AI Forecast", tab: "forecast" }
-      : { icon: CheckCircle2, tone: "ok", title: "Nguyên liệu đã đủ cho ngày mai", desc: "Nhu cầu mua ròng bằng 0 sau khi tính tồn kho và PO đang mở.", cta: "Xem dự báo", tab: "forecast" },
+      ? { icon: BrainCircuit, tone: "brick", title: `Restock ${needRows.length} ingredient${needRows.length > 1 ? "s" : ""} for tomorrow`,
+          desc: `Based on the forecast, purchase ${needRows.slice(0, 3).map((r) => `${r.ing.name} (${outletName(r.outletId)})`).join(", ")}${needRows.length > 3 ? "…" : ""}. Estimated value ${vnd(needValue)}.`,
+          cta: "Open AI Forecast", tab: "forecast" }
+      : { icon: CheckCircle2, tone: "ok", title: "Ingredients covered for tomorrow", desc: "Net purchase need is zero after stock on hand and open POs.", cta: "View forecast", tab: "forecast" },
     pending.length || toReceive.length
-      ? { icon: ClipboardCheck, tone: "amber", title: pending.length ? `Duyệt và gửi ${pending.length} PO đang chờ` : `Nhận hàng cho ${toReceive.length} PO đã gửi`,
-          desc: pending.length ? `${pending.map((p) => p.id).join(", ")} chưa được gửi nhà cung cấp. Gửi sớm để kịp lead time.` : `${toReceive.map((p) => `${p.id} (${sup(p.supplierId).name})`).join(", ")} đang trên đường giao.`,
-          cta: "Mở Purchasing", tab: "purchasing" }
-      : { icon: CheckCircle2, tone: "ok", title: "Không có PO cần xử lý", desc: "Tất cả đơn mua đã được nhận hàng.", cta: "Xem PO", tab: "purchasing" },
+      ? { icon: ClipboardCheck, tone: "amber", title: pending.length ? `Approve and send ${pending.length} pending PO${pending.length > 1 ? "s" : ""}` : `Receive goods for ${toReceive.length} sent PO${toReceive.length > 1 ? "s" : ""}`,
+          desc: pending.length ? `${pending.map((p) => p.id).join(", ")} not yet sent to suppliers. Send early to meet lead times.` : `${toReceive.map((p) => `${p.id} (${sup(p.supplierId).name})`).join(", ")} in transit.`,
+          cta: "Open Purchasing", tab: "purchasing" }
+      : { icon: CheckCircle2, tone: "ok", title: "No POs need action", desc: "All purchase orders have been received.", cta: "View POs", tab: "purchasing" },
     expiring.length
-      ? { icon: CalendarClock, tone: "amber", title: `Ưu tiên dùng ${expiring.length} lô cận date`,
-          desc: `${expiring.map((e) => `${ing(e.ingId).name} ở ${outletName(e.outletId)} (còn ${daysLeft(e.expiry)} ngày)`).join(", ")}. Đẩy món liên quan hoặc điều chuyển.`,
-          cta: "Mở Inventory", tab: "inventory" }
-      : { icon: CheckCircle2, tone: "ok", title: "Không có lô cận date", desc: "Hạn sử dụng đều trên 3 ngày.", cta: "Mở Inventory", tab: "inventory" },
+      ? { icon: CalendarClock, tone: "amber", title: `Use up ${expiring.length} expiring batch${expiring.length > 1 ? "es" : ""} first`,
+          desc: `${expiring.map((e) => `${ing(e.ingId).name} at ${outletName(e.outletId)} (${daysLeft(e.expiry)} day${daysLeft(e.expiry) === 1 ? "" : "s"} left)`).join(", ")}. Promote related drinks or transfer stock.`,
+          cta: "Open Inventory", tab: "inventory" }
+      : { icon: CheckCircle2, tone: "ok", title: "No expiring batches", desc: "All items have more than 3 days of shelf life.", cta: "Open Inventory", tab: "inventory" },
   ];
   const tone = { brick: "bg-brick text-white", amber: "bg-amber-400 text-ink", ok: "bg-emerald-500 text-white" };
 
   const kpis = [
-    { label: "Doanh thu hôm qua", value: mVnd(revY), sub: `${revY >= revP ? "+" : ""}${(((revY - revP) / revP) * 100).toFixed(1)}% so với hôm trước`, icon: Wallet, up: revY >= revP },
-    { label: "Doanh thu dự báo ngày mai", value: mVnd(revTmr), sub: "Theo AI Forecast hiện tại", icon: TrendingUp },
-    { label: "Giá trị tồn kho", value: mVnd(invValue), sub: `${inv.length} dòng nguyên liệu`, icon: Warehouse },
-    { label: "Cảnh báo tồn kho", value: alerts.length, sub: `${cnt("short")} thiếu · ${cnt("over")} dư · ${cnt("expiry")} cận date`, icon: AlertTriangle, alert: alerts.length > 0 },
+    { label: "Yesterday's revenue", value: mVnd(revY), sub: `${revY >= revP ? "+" : ""}${(((revY - revP) / revP) * 100).toFixed(1)}% vs. previous day`, icon: Wallet, up: revY >= revP },
+    { label: "Forecast revenue, tomorrow", value: mVnd(revTmr), sub: "Based on current AI Forecast", icon: TrendingUp },
+    { label: "Inventory value", value: mVnd(invValue), sub: `${inv.length} ingredient lines`, icon: Warehouse },
+    { label: "Stock alerts", value: alerts.length, sub: `${cnt("short")} low · ${cnt("over")} overstock · ${cnt("expiry")} expiring`, icon: AlertTriangle, alert: alerts.length > 0 },
   ];
 
   return (
     <div className="space-y-6">
       {/* Demo flow */}
       <div className="rounded-xl bg-ink p-5 text-white sm:p-6">
-        <p className="text-sm text-white/60">Kịch bản demo</p>
-        <h2 className="mt-1 text-2xl font-bold leading-tight sm:text-[32px]">Từ dự báo đến tồn kho trong 4 bước</h2>
+        <p className="text-sm text-white/60">Demo walkthrough</p>
+        <h2 className="mt-1 text-2xl font-bold leading-tight sm:text-[32px]">From forecast to inventory in 4 steps</h2>
         <div className="mt-5 grid grid-cols-2 gap-2 md:grid-cols-4">
           {[
-            ["Dự báo bán hàng", "Chỉnh số ly ngày mai", "forecast", BrainCircuit],
-            ["Tạo PO nhanh", "Từ nhu cầu mua ròng", "forecast", FileText],
-            ["Duyệt & gửi NCC", "Draft → Approved → Sent", "purchasing", Send],
-            ["Nhận hàng", "Tự cộng vào tồn kho", "purchasing", PackageCheck],
+            ["Sales forecast", "Adjust tomorrow's cups", "forecast", BrainCircuit],
+            ["Quick PO", "From net purchase need", "forecast", FileText],
+            ["Approve & send", "Draft → Approved → Sent", "purchasing", Send],
+            ["Goods receipt", "Auto-updates inventory", "purchasing", PackageCheck],
           ].map(([t, d, target, Icon], i) => (
             <button key={t} onClick={() => go(target)} className="group flex items-start gap-3 rounded-lg bg-white/[.06] p-3 text-left ring-1 ring-white/10 hover:bg-white/[.12]">
               <span className="grid h-8 w-8 flex-none place-items-center rounded-md bg-brick text-sm font-bold">{i + 1}</span>
@@ -423,13 +423,13 @@ function Dashboard({ outlet, inventory, forecast, pos, requirements, go }) {
       </div>
 
       {/* Priority actions */}
-      <Card title="3 đề xuất ưu tiên hành động" icon={Sparkles}>
+      <Card title="Top 3 priority actions" icon={Sparkles}>
         <div className="grid gap-0 divide-y divide-black/10 lg:grid-cols-3 lg:divide-x lg:divide-y-0">
           {actions.map((a, i) => (
             <div key={i} className="flex flex-col gap-3 p-5">
               <div className="flex items-start gap-3">
                 <span className={`grid h-9 w-9 flex-none place-items-center rounded-lg ${tone[a.tone]}`}><a.icon size={18} /></span>
-                <div><div className="text-xs font-semibold text-stone-500">Ưu tiên {i + 1}</div><div className="font-bold leading-snug">{a.title}</div></div>
+                <div><div className="text-xs font-semibold text-stone-500">Priority {i + 1}</div><div className="font-bold leading-snug">{a.title}</div></div>
               </div>
               <p className="flex-1 text-sm text-stone-600">{a.desc}</p>
               <div><Btn small variant={i === 0 && a.tone !== "ok" ? "accent" : "ghost"} icon={ArrowRight} onClick={() => go(a.tab)}>{a.cta}</Btn></div>
@@ -440,7 +440,7 @@ function Dashboard({ outlet, inventory, forecast, pos, requirements, go }) {
 
       <div className="grid gap-6 lg:grid-cols-5">
         {/* Revenue bars */}
-        <Card title="Doanh thu 7 ngày" icon={BarChart3} className="lg:col-span-3"
+        <Card title="Revenue, last 7 days" icon={BarChart3} className="lg:col-span-3"
           right={<span className="flex gap-3 text-xs text-stone-500">{ids.includes("O1") && <span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm bg-ink" />Outlet 01</span>}{ids.includes("O2") && <span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm bg-brick" />Outlet 02</span>}</span>}>
           <div className="flex h-56 items-end gap-2 px-5 pb-4 pt-6 sm:gap-4">
             {REVENUE_7D.map((d) => (
@@ -457,13 +457,13 @@ function Dashboard({ outlet, inventory, forecast, pos, requirements, go }) {
         </Card>
 
         {/* Alerts list */}
-        <Card title="Cảnh báo tồn kho" icon={AlertTriangle} className="lg:col-span-2" right={<Btn small variant="ghost" onClick={() => go("inventory")}>Xem tất cả</Btn>}>
+        <Card title="Stock alerts" icon={AlertTriangle} className="lg:col-span-2" right={<Btn small variant="ghost" onClick={() => go("inventory")}>View all</Btn>}>
           <ul className="divide-y divide-black/5">
-            {alerts.length === 0 && <li className="px-5 py-6 text-sm text-stone-500">Không có cảnh báo.</li>}
+            {alerts.length === 0 && <li className="px-5 py-6 text-sm text-stone-500">No alerts.</li>}
             {alerts.map((a, i) => (
               <li key={i} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
                 <div className="min-w-0"><div className="font-semibold">{ing(a.ingId).name}</div>
-                  <div className="text-xs text-stone-500">{outletName(a.outletId)} · tồn {qty(a.stock, ing(a.ingId).unit)}{a.s === "expiry" ? ` · HSD ${dateStr(a.expiry)}` : ` · min ${qty(a.min)} / max ${qty(a.max)}`}</div></div>
+                  <div className="text-xs text-stone-500">{outletName(a.outletId)} · on hand {qty(a.stock, ing(a.ingId).unit)}{a.s === "expiry" ? ` · exp. ${dateStr(a.expiry)}` : ` · min ${qty(a.min)} / max ${qty(a.max)}`}</div></div>
                 <Badge k={a.s} />
               </li>
             ))}
@@ -481,16 +481,16 @@ function Inventory({ outlet, inventory, highlight }) {
   return (
     <div className="space-y-6">
       <div className="flex gap-1 rounded-lg bg-white p-1 ring-1 ring-black/10 w-fit">
-        {[["stock", "Tồn kho theo outlet", Warehouse], ["bom", "Định lượng (BOM)", ChefHat]].map(([id, l, I]) => (
+        {[["stock", "Stock by outlet", Warehouse], ["bom", "Recipes (BOM)", ChefHat]].map(([id, l, I]) => (
           <button key={id} onClick={() => setView(id)} className={`flex min-h-[40px] items-center gap-2 rounded-md px-4 text-sm font-semibold ${view === id ? "bg-ink text-white" : "text-stone-600 hover:bg-stone-100"}`}><I size={16} />{l}</button>
         ))}
       </div>
 
       {view === "stock" && (
-        <Card title="Tồn kho nguyên liệu" icon={Package} right={<span className="flex flex-wrap gap-1.5">{["short", "expiry", "over", "ok"].map((k) => <Badge key={k} k={k} />)}</span>}>
+        <Card title="Ingredient inventory" icon={Package} right={<span className="flex flex-wrap gap-1.5">{["short", "expiry", "over", "ok"].map((k) => <Badge key={k} k={k} />)}</span>}>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-stone-50"><tr><Th>Outlet</Th><Th>Nguyên liệu</Th><Th r>Tồn khả dụng</Th><Th r>Tồn tối thiểu</Th><Th r>Tồn tối đa</Th><Th>Mức tồn</Th><Th>Hạn sử dụng</Th><Th r>Giá trị</Th><Th>Trạng thái</Th></tr></thead>
+              <thead className="bg-stone-50"><tr><Th>Outlet</Th><Th>Ingredient</Th><Th r>Usable stock</Th><Th r>Min. stock</Th><Th r>Max. stock</Th><Th>Stock level</Th><Th>Expiry date</Th><Th r>Value</Th><Th>Status</Th></tr></thead>
               <tbody className="divide-y divide-black/5">
                 {rows.map((r) => {
                   const g = ing(r.ingId); const hl = highlight.includes(r.outletId + r.ingId); const dl = daysLeft(r.expiry);
@@ -499,11 +499,11 @@ function Inventory({ outlet, inventory, highlight }) {
                     <tr key={r.outletId + r.ingId} className={hl ? "bg-emerald-50" : ""}>
                       <Td className="whitespace-nowrap text-stone-500">{outletName(r.outletId)}</Td>
                       <Td><div className="font-semibold">{g.name}</div><div className="text-xs text-stone-500">{g.vn}</div></Td>
-                      <Td r><span className={`font-bold ${st.includes("short") ? "text-brick" : ""}`}>{qty(r.stock, g.unit)}</span>{hl && <span className="ml-1.5 rounded bg-emerald-600 px-1.5 py-0.5 text-[11px] font-semibold text-white">Vừa nhận</span>}</Td>
+                      <Td r><span className={`font-bold ${st.includes("short") ? "text-brick" : ""}`}>{qty(r.stock, g.unit)}</span>{hl && <span className="ml-1.5 rounded bg-emerald-600 px-1.5 py-0.5 text-[11px] font-semibold text-white">Just received</span>}</Td>
                       <Td r>{qty(r.min, g.unit)}</Td>
                       <Td r className="text-stone-500">{qty(r.max, g.unit)}</Td>
                       <Td><div className="relative h-2 w-28 rounded-full bg-stone-100"><div className={`absolute inset-y-0 left-0 rounded-full ${st.includes("short") ? "bg-brick" : st.includes("over") ? "bg-sky-500" : "bg-ink"}`} style={{ width: `${Math.min(100, (r.stock / r.max) * 100)}%` }} /><div className="absolute -top-1 h-4 w-0.5 bg-stone-400" style={{ left: `${(r.min / r.max) * 100}%` }} /></div></Td>
-                      <Td className="whitespace-nowrap"><span className={dl <= 3 ? "font-semibold text-amber-700" : ""}>{dateStr(r.expiry)}</span><span className="text-xs text-stone-500"> · {dl} ngày</span></Td>
+                      <Td className="whitespace-nowrap"><span className={dl <= 3 ? "font-semibold text-amber-700" : ""}>{dateStr(r.expiry)}</span><span className="text-xs text-stone-500"> · {dl} day{dl === 1 ? "" : "s"}</span></Td>
                       <Td r>{vnd(r.stock * unitPrice(r.ingId))}</Td>
                       <Td><span className="flex flex-wrap gap-1">{st.map((s) => <Badge key={s} k={s} />)}</span></Td>
                     </tr>
@@ -512,7 +512,7 @@ function Inventory({ outlet, inventory, highlight }) {
               </tbody>
             </table>
           </div>
-          <p className="border-t border-black/10 px-5 py-3 text-xs text-stone-500">Vạch xám trên thanh mức tồn là tồn tối thiểu. Cận date: còn 3 ngày trở xuống. Giá trị tính theo giá nhập của nhà cung cấp chính.</p>
+          <p className="border-t border-black/10 px-5 py-3 text-xs text-stone-500">The grey marker on the stock bar is the minimum stock level. Expiring Soon: 3 days or fewer left. Value is based on the primary supplier's purchase price.</p>
         </Card>
       )}
 
@@ -526,7 +526,7 @@ function Inventory({ outlet, inventory, highlight }) {
                   <div className="p-5">
                     <div className="flex items-start justify-between gap-3">
                       <div><div className="text-lg font-bold">{m.name}</div><div className="text-sm text-stone-500">{m.vn}</div></div>
-                      <div className="text-right"><div className="font-bold">{vnd(m.price)}</div><div className="text-xs text-stone-500">giá bán</div></div>
+                      <div className="text-right"><div className="font-bold">{vnd(m.price)}</div><div className="text-xs text-stone-500">selling price</div></div>
                     </div>
                     <ul className="mt-4 space-y-2">
                       {RECIPES[m.id].map((r) => (
@@ -536,7 +536,7 @@ function Inventory({ outlet, inventory, highlight }) {
                       ))}
                     </ul>
                     <div className="mt-4 flex justify-between border-t border-black/10 pt-3 text-sm">
-                      <span className="text-stone-500">Giá vốn NVL / ly</span>
+                      <span className="text-stone-500">Ingredient cost / cup</span>
                       <span className="font-bold">{vnd(cost)} <span className="font-normal text-stone-500">({((cost / m.price) * 100).toFixed(0)}%)</span></span>
                     </div>
                   </div>
@@ -544,10 +544,10 @@ function Inventory({ outlet, inventory, highlight }) {
               );
             })}
           </div>
-          <Card title="Ma trận định lượng (món × nguyên liệu, mỗi ly)" icon={Layers}>
+          <Card title="Recipe matrix (drink × ingredient, per cup)" icon={Layers}>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="bg-stone-50"><tr><Th>Món</Th>{INGREDIENTS.map((g) => <Th key={g.id} r>{g.name}</Th>)}</tr></thead>
+                <thead className="bg-stone-50"><tr><Th>Drink</Th>{INGREDIENTS.map((g) => <Th key={g.id} r>{g.name}</Th>)}</tr></thead>
                 <tbody className="divide-y divide-black/5">
                   {MENU.map((m) => (
                     <tr key={m.id}><Td className="font-semibold whitespace-nowrap">{m.name}</Td>
@@ -571,7 +571,7 @@ function Forecast({ outlet, forecast, setForecast, requirements, createQuickPO, 
   const needKeys = rows.filter((r) => r.suggested > 0).map((r) => r.key);
   const [sel, setSel] = useState(needKeys);
   const [onlyNeed, setOnlyNeed] = useState(false);
-  // Giữ lựa chọn đồng bộ khi nhu cầu thay đổi
+  // Keep the selection in sync when requirements change
   useEffect(() => { setSel((s) => { const keep = s.filter((k) => needKeys.includes(k)); const added = needKeys.filter((k) => !s.includes(k)); return [...keep, ...added]; }); }, [needKeys.join()]);
   const chosen = rows.filter((r) => sel.includes(r.key) && r.suggested > 0);
   const total = chosen.reduce((a, r) => a + r.suggested * r.price, 0);
@@ -582,14 +582,14 @@ function Forecast({ outlet, forecast, setForecast, requirements, createQuickPO, 
 
   return (
     <div className="space-y-6">
-      <Card title="Dự báo bán hàng ngày mai" icon={BrainCircuit}
+      <Card title="Tomorrow's sales forecast" icon={BrainCircuit}
         right={<div className="flex flex-wrap gap-2">
-          <Btn small variant="ghost" icon={TrendingUp} onClick={() => setForecast((f) => Object.fromEntries(Object.entries(f).map(([o, v]) => [o, Object.fromEntries(Object.entries(v).map(([k, n]) => [k, Math.round(n * 1.2)]))])))}>Kịch bản cuối tuần +20%</Btn>
-          <Btn small variant="ghost" icon={RotateCcw} onClick={() => setForecast(AI_BASE)}>Về số AI gợi ý</Btn>
+          <Btn small variant="ghost" icon={TrendingUp} onClick={() => setForecast((f) => Object.fromEntries(Object.entries(f).map(([o, v]) => [o, Object.fromEntries(Object.entries(v).map(([k, n]) => [k, Math.round(n * 1.2)]))])))}>Weekend scenario +20%</Btn>
+          <Btn small variant="ghost" icon={RotateCcw} onClick={() => setForecast(AI_BASE)}>Reset to AI suggestion</Btn>
         </div>}>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-stone-50"><tr><Th>Món</Th><Th r>Giá bán</Th>{OUTLETS.filter((o) => ids.includes(o.id)).map((o) => <Th key={o.id} r>{o.name} (ly)</Th>)}<Th r>Tổng ly</Th><Th r>Doanh thu dự kiến</Th></tr></thead>
+            <thead className="bg-stone-50"><tr><Th>Drink</Th><Th r>Price</Th>{OUTLETS.filter((o) => ids.includes(o.id)).map((o) => <Th key={o.id} r>{o.name} (cups)</Th>)}<Th r>Total cups</Th><Th r>Projected revenue</Th></tr></thead>
             <tbody className="divide-y divide-black/5">
               {MENU.map((m) => {
                 const cups = ids.reduce((a, o) => a + forecast[o][m.id], 0);
@@ -604,13 +604,13 @@ function Forecast({ outlet, forecast, setForecast, requirements, createQuickPO, 
                           <div className="inline-flex items-center gap-2">
                             {diff !== 0 && <span className={`text-xs font-semibold ${diff > 0 ? "text-emerald-700" : "text-brick"}`}>{diff > 0 ? "+" : ""}{diff}</span>}
                             <input type="number" min="0" inputMode="numeric" value={forecast[o.id][m.id]} onChange={(e) => set(o.id, m.id, e.target.value)}
-                              aria-label={`Dự báo ${m.name} ${o.name}`}
+                              aria-label={`Forecast ${m.name} ${o.name}`}
                               className="h-11 w-24 rounded-lg border border-black/15 bg-amber-50/60 px-3 text-right text-base font-bold focus:border-brick focus:outline-none focus:ring-2 focus:ring-brick/30" />
                           </div>
                         </Td>
                       );
                     })}
-                    <Td r className="font-semibold">{cups.toLocaleString("vi-VN")}</Td>
+                    <Td r className="font-semibold">{cups.toLocaleString("en-US")}</Td>
                     <Td r className="font-semibold">{vnd(cups * m.price)}</Td>
                   </tr>
                 );
@@ -618,34 +618,34 @@ function Forecast({ outlet, forecast, setForecast, requirements, createQuickPO, 
             </tbody>
           </table>
         </div>
-        <p className="border-t border-black/10 px-5 py-3 text-xs text-stone-500">Ô màu vàng có thể chỉnh trực tiếp. Số chênh lệch so với gợi ý AI hiện cạnh ô. Bảng nhu cầu bên dưới tính lại ngay.</p>
+        <p className="border-t border-black/10 px-5 py-3 text-xs text-stone-500">Yellow cells are editable. The difference from the AI suggestion appears next to each cell. The requirement table below recalculates instantly.</p>
       </Card>
 
-      <Card title="Nhu cầu nguyên liệu & đề xuất mua" icon={Package}
-        right={<label className="flex cursor-pointer items-center gap-2 text-sm text-stone-600"><input type="checkbox" checked={onlyNeed} onChange={(e) => setOnlyNeed(e.target.checked)} className="h-4 w-4 accent-[#c8371e]" />Chỉ dòng cần mua</label>}>
+      <Card title="Ingredient requirements & suggested purchases" icon={Package}
+        right={<label className="flex cursor-pointer items-center gap-2 text-sm text-stone-600"><input type="checkbox" checked={onlyNeed} onChange={(e) => setOnlyNeed(e.target.checked)} className="h-4 w-4 accent-[#c8371e]" />Only items to buy</label>}>
         <div className="border-b border-black/10 bg-stone-50 px-5 py-3 text-xs text-stone-600">
-          <b>Gross Requirement</b> = Forecast × Định lượng &nbsp;·&nbsp; <b>Net Purchase Need</b> = max(0, Gross + Safety Stock − Usable Stock − Incoming PO) &nbsp;·&nbsp; <b>Suggested</b> = làm tròn lên và không thấp hơn MOQ
+          <b>Gross Requirement</b> = Forecast × Recipe Quantity &nbsp;·&nbsp; <b>Net Purchase Need</b> = max(0, Gross + Safety Stock − Usable Stock − Incoming PO) &nbsp;·&nbsp; <b>Suggested</b> = rounded up, never below MOQ
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead><tr>
-              <Th><input type="checkbox" aria-label="Chọn tất cả" className="h-4 w-4 accent-[#c8371e]" checked={needKeys.length > 0 && needKeys.every((k) => sel.includes(k))} onChange={(e) => setSel(e.target.checked ? needKeys : [])} /></Th>
-              <Th>Outlet</Th><Th>Nguyên liệu</Th><Th r>Gross</Th><Th r>Safety</Th><Th r>Usable</Th><Th r>Incoming PO</Th><Th r>Net need</Th><Th r>Suggested</Th><Th>Nhà cung cấp</Th><Th r>Thành tiền</Th>
+              <Th><input type="checkbox" aria-label="Select all" className="h-4 w-4 accent-[#c8371e]" checked={needKeys.length > 0 && needKeys.every((k) => sel.includes(k))} onChange={(e) => setSel(e.target.checked ? needKeys : [])} /></Th>
+              <Th>Outlet</Th><Th>Ingredient</Th><Th r>Gross</Th><Th r>Safety</Th><Th r>Usable</Th><Th r>Incoming PO</Th><Th r>Net need</Th><Th r>Suggested</Th><Th>Supplier</Th><Th r>Amount</Th>
             </tr></thead>
             <tbody className="divide-y divide-black/5">
               {shown.map((r) => {
                 const need = r.suggested > 0; const u = r.ing.unit;
                 return (
                   <tr key={r.key} className={need ? "bg-brick/[.04]" : ""}>
-                    <Td>{need && <input type="checkbox" aria-label={`Chọn ${r.ing.name}`} className="h-4 w-4 accent-[#c8371e]" checked={sel.includes(r.key)} onChange={(e) => setSel((s) => (e.target.checked ? [...s, r.key] : s.filter((k) => k !== r.key)))} />}</Td>
+                    <Td>{need && <input type="checkbox" aria-label={`Select ${r.ing.name}`} className="h-4 w-4 accent-[#c8371e]" checked={sel.includes(r.key)} onChange={(e) => setSel((s) => (e.target.checked ? [...s, r.key] : s.filter((k) => k !== r.key)))} />}</Td>
                     <Td className="whitespace-nowrap text-stone-500">{outletName(r.outletId)}</Td>
-                    <Td><div className="font-semibold whitespace-nowrap">{r.ing.name}</div><div className="text-xs text-stone-500" title="Nguồn nhu cầu">{r.usage.map((x) => `${x.item.name} ${qty(x.need)}`).join(" + ")}</div></Td>
+                    <Td><div className="font-semibold whitespace-nowrap">{r.ing.name}</div><div className="text-xs text-stone-500" title="Demand sources">{r.usage.map((x) => `${x.item.name} ${qty(x.need)}`).join(" + ")}</div></Td>
                     <Td r>{qty(r.gross, u)}</Td>
                     <Td r className="text-stone-500">+{qty(r.safety)}</Td>
                     <Td r className="text-stone-500">−{qty(r.usable)}</Td>
                     <Td r className={r.incoming ? "text-indigo-700" : "text-stone-400"}>−{qty(r.incoming)}</Td>
                     <Td r className={need ? "font-bold text-brick" : "text-stone-400"}>{qty(r.net, u)}</Td>
-                    <Td r>{need ? <span className="rounded-md bg-ink px-2 py-1 font-bold text-white">{qty(r.suggested, u)}</span> : <span className="text-emerald-700">Đủ</span>}</Td>
+                    <Td r>{need ? <span className="rounded-md bg-ink px-2 py-1 font-bold text-white">{qty(r.suggested, u)}</span> : <span className="text-emerald-700">Covered</span>}</Td>
                     <Td className="whitespace-nowrap text-stone-600">{r.supplier.name}</Td>
                     <Td r className="font-semibold">{need ? vnd(r.suggested * r.price) : ""}</Td>
                   </tr>
@@ -656,12 +656,12 @@ function Forecast({ outlet, forecast, setForecast, requirements, createQuickPO, 
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-black/10 px-5 py-4">
           <div className="text-sm">
-            {chosen.length ? <>Đã chọn <b>{chosen.length}</b> dòng, <b>{new Set(chosen.map((r) => r.supplier.id + r.outletId)).size}</b> PO theo NCC × outlet · Tổng <b className="text-brick">{vnd(total)}</b></>
-              : needKeys.length ? "Chọn các dòng cần mua để tạo PO." : <span className="flex items-center gap-2 text-emerald-700"><CheckCircle2 size={16} />Nguyên liệu đã đủ hoặc đã có PO đang mở.</span>}
+            {chosen.length ? <><b>{chosen.length}</b> lines selected, <b>{new Set(chosen.map((r) => r.supplier.id + r.outletId)).size}</b> POs by supplier × outlet · Total <b className="text-brick">{vnd(total)}</b></>
+              : needKeys.length ? "Select the lines to buy to create POs." : <span className="flex items-center gap-2 text-emerald-700"><CheckCircle2 size={16} />All ingredients are covered or already on open POs.</span>}
           </div>
           <div className="flex gap-2">
-            {!needKeys.length && <Btn variant="ghost" icon={ArrowRight} onClick={() => go("purchasing")}>Xem PO</Btn>}
-            <Btn variant="accent" icon={Plus} disabled={!chosen.length} onClick={() => createQuickPO(chosen)}>Tạo PO nhanh</Btn>
+            {!needKeys.length && <Btn variant="ghost" icon={ArrowRight} onClick={() => go("purchasing")}>View POs</Btn>}
+            <Btn variant="accent" icon={Plus} disabled={!chosen.length} onClick={() => createQuickPO(chosen)}>Create quick PO</Btn>
           </div>
         </div>
       </Card>
@@ -676,14 +676,14 @@ function Purchasing({ outlet, pos, receipts, advancePO, updatePOLine, removePOLi
   const list = pos.filter((p) => outlet === "ALL" || p.outletId === outlet);
   const shown = list.filter((p) => filter === "ALL" || p.status === filter);
   const total = (p) => p.lines.reduce((a, l) => a + l.qty * l.price, 0);
-  const nextBtn = { Draft: ["Duyệt PO", CheckCircle2, "primary"], Approved: ["Gửi NCC", Send, "primary"], Sent: ["Nhận hàng", PackageCheck, "accent"] };
+  const nextBtn = { Draft: ["Approve PO", CheckCircle2, "primary"], Approved: ["Send to supplier", Send, "primary"], Sent: ["Receive goods", PackageCheck, "accent"] };
 
   return (
     <div className="space-y-6">
-      <Card title="Nhà cung cấp" icon={Users}>
+      <Card title="Suppliers" icon={Users}>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-stone-50"><tr><Th>Nhà cung cấp</Th><Th>Liên hệ</Th><Th>Nguyên liệu</Th><Th r>Đơn giá</Th><Th r>MOQ</Th><Th r>Lead time</Th><Th r>Đánh giá</Th></tr></thead>
+            <thead className="bg-stone-50"><tr><Th>Supplier</Th><Th>Contact</Th><Th>Ingredient</Th><Th r>Unit price</Th><Th r>MOQ</Th><Th r>Lead time</Th><Th r>Rating</Th></tr></thead>
             <tbody>
               {SUPPLIERS.flatMap((s) => s.items.map((it, i) => (
                 <tr key={s.id + it.ingId} className={i ? "" : "border-t border-black/10"}>
@@ -693,7 +693,7 @@ function Purchasing({ outlet, pos, receipts, advancePO, updatePOLine, removePOLi
                   <Td className="whitespace-nowrap">{ing(it.ingId).name}</Td>
                   <Td r className="whitespace-nowrap">{vnd(it.price)}/{ing(it.ingId).unit}</Td>
                   <Td r>{qty(it.moq, ing(it.ingId).unit)}</Td>
-                  <Td r className="whitespace-nowrap"><span className="inline-flex items-center gap-1"><Clock size={13} className="text-stone-400" />{it.lead} ngày</span></Td>
+                  <Td r className="whitespace-nowrap"><span className="inline-flex items-center gap-1"><Clock size={13} className="text-stone-400" />{it.lead} day{it.lead === 1 ? "" : "s"}</span></Td>
                   <Td r>{i === 0 ? "★ " + s.rating.toFixed(1) : ""}</Td>
                 </tr>
               )))}
@@ -702,17 +702,17 @@ function Purchasing({ outlet, pos, receipts, advancePO, updatePOLine, removePOLi
         </div>
       </Card>
 
-      <Card title="Đơn mua hàng (PO)" icon={FileText}
+      <Card title="Purchase orders (PO)" icon={FileText}
         right={<div className="flex flex-wrap gap-1">
           {["ALL", ...FLOW].map((s) => {
             const n = s === "ALL" ? list.length : list.filter((p) => p.status === s).length;
-            return <button key={s} onClick={() => setFilter(s)} className={`min-h-[34px] rounded-md px-2.5 text-xs font-semibold ${filter === s ? "bg-ink text-white" : "bg-stone-100 text-stone-600 hover:bg-stone-200"}`}>{s === "ALL" ? "Tất cả" : STATUS_VN[s]} {n}</button>;
+            return <button key={s} onClick={() => setFilter(s)} className={`min-h-[34px] rounded-md px-2.5 text-xs font-semibold ${filter === s ? "bg-ink text-white" : "bg-stone-100 text-stone-600 hover:bg-stone-200"}`}>{s === "ALL" ? "All" : STATUS_VN[s]} {n}</button>;
           })}
         </div>}>
         {shown.length === 0 && (
           <div className="flex flex-col items-center gap-3 px-5 py-10 text-center text-sm text-stone-500">
-            Chưa có PO ở trạng thái này.
-            <Btn small variant="ghost" icon={BrainCircuit} onClick={() => go("forecast")}>Tạo PO từ AI Forecast</Btn>
+            No POs with this status.
+            <Btn small variant="ghost" icon={BrainCircuit} onClick={() => go("forecast")}>Create POs from AI Forecast</Btn>
           </div>
         )}
         <div className="divide-y divide-black/10">
@@ -724,10 +724,10 @@ function Purchasing({ outlet, pos, receipts, advancePO, updatePOLine, removePOLi
               <div key={p.id} className="p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <div className="flex flex-wrap items-center gap-2"><span className="text-base font-bold">{p.id}</span><Badge k={p.status} />{p.fromForecast && <span className="inline-flex items-center gap-1 rounded-full bg-stone-100 px-2 py-0.5 text-xs text-stone-600"><Sparkles size={12} />Từ AI Forecast</span>}</div>
-                    <div className="mt-1 text-sm text-stone-500">{s.name} → {outletName(p.outletId)} · tạo {dateStr(p.createdAt)} · dự kiến giao {dateStr(p.createdAt + lead * 864e5)}</div>
+                    <div className="flex flex-wrap items-center gap-2"><span className="text-base font-bold">{p.id}</span><Badge k={p.status} />{p.fromForecast && <span className="inline-flex items-center gap-1 rounded-full bg-stone-100 px-2 py-0.5 text-xs text-stone-600"><Sparkles size={12} />From AI Forecast</span>}</div>
+                    <div className="mt-1 text-sm text-stone-500">{s.name} → {outletName(p.outletId)} · created {dateStr(p.createdAt)} · expected delivery {dateStr(p.createdAt + lead * 864e5)}</div>
                   </div>
-                  <div className="text-right"><div className="text-lg font-bold">{vnd(total(p))}</div><div className="text-xs text-stone-500">{p.lines.length} dòng hàng</div></div>
+                  <div className="text-right"><div className="text-lg font-bold">{vnd(total(p))}</div><div className="text-xs text-stone-500">{p.lines.length} line item{p.lines.length > 1 ? "s" : ""}</div></div>
                 </div>
 
                 {/* Stepper */}
@@ -742,7 +742,7 @@ function Purchasing({ outlet, pos, receipts, advancePO, updatePOLine, removePOLi
 
                 <div className="mt-3 overflow-x-auto rounded-lg ring-1 ring-black/10">
                   <table className="w-full text-sm">
-                    <thead className="bg-stone-50"><tr><Th>Nguyên liệu</Th><Th r>Số lượng đặt</Th><Th r>Đơn giá</Th><Th r>Thành tiền</Th>{p.status === "Received" && <Th r>Thực nhận</Th>}{p.status === "Draft" && <Th />}</tr></thead>
+                    <thead className="bg-stone-50"><tr><Th>Ingredient</Th><Th r>Ordered qty</Th><Th r>Unit price</Th><Th r>Amount</Th>{p.status === "Received" && <Th r>Received qty</Th>}{p.status === "Draft" && <Th />}</tr></thead>
                     <tbody className="divide-y divide-black/5">
                       {p.lines.map((l, i) => {
                         const g = ing(l.ingId);
@@ -750,12 +750,12 @@ function Purchasing({ outlet, pos, receipts, advancePO, updatePOLine, removePOLi
                           <tr key={i}>
                             <Td className="font-semibold whitespace-nowrap">{g.name}</Td>
                             <Td r>{p.status === "Draft"
-                              ? <span className="inline-flex items-center gap-1.5"><input type="number" min="0" step="any" value={l.qty} onChange={(e) => updatePOLine(p.id, i, Number(e.target.value))} aria-label={`Số lượng ${g.name}`} className="h-10 w-24 rounded-lg border border-black/15 px-2 text-right text-base focus:border-brick focus:outline-none focus:ring-2 focus:ring-brick/30" />{g.unit}</span>
+                              ? <span className="inline-flex items-center gap-1.5"><input type="number" min="0" step="any" value={l.qty} onChange={(e) => updatePOLine(p.id, i, Number(e.target.value))} aria-label={`Quantity ${g.name}`} className="h-10 w-24 rounded-lg border border-black/15 px-2 text-right text-base focus:border-brick focus:outline-none focus:ring-2 focus:ring-brick/30" />{g.unit}</span>
                               : qty(l.qty, g.unit)}</Td>
                             <Td r className="text-stone-500">{vnd(l.price)}</Td>
                             <Td r>{vnd(l.qty * l.price)}</Td>
                             {p.status === "Received" && <Td r className={l.received < l.qty ? "font-bold text-brick" : "font-semibold text-emerald-700"}>{qty(l.received, g.unit)}</Td>}
-                            {p.status === "Draft" && <Td r><button onClick={() => removePOLine(p.id, i)} aria-label="Xóa dòng" className="grid h-9 w-9 place-items-center rounded-md text-stone-400 hover:bg-brick/10 hover:text-brick"><Trash2 size={16} /></button></Td>}
+                            {p.status === "Draft" && <Td r><button onClick={() => removePOLine(p.id, i)} aria-label="Remove line" className="grid h-9 w-9 place-items-center rounded-md text-stone-400 hover:bg-brick/10 hover:text-brick"><Trash2 size={16} /></button></Td>}
                           </tr>
                         );
                       })}
@@ -764,9 +764,9 @@ function Purchasing({ outlet, pos, receipts, advancePO, updatePOLine, removePOLi
                 </div>
 
                 <div className="mt-3 flex flex-wrap justify-end gap-2">
-                  {p.status === "Draft" && <Btn small variant="danger" icon={Trash2} onClick={() => deletePO(p.id)}>Hủy PO</Btn>}
+                  {p.status === "Draft" && <Btn small variant="danger" icon={Trash2} onClick={() => deletePO(p.id)}>Cancel PO</Btn>}
                   {nb && <Btn small variant={nb[2]} icon={nb[1]} onClick={() => (p.status === "Sent" ? setReceiving(p) : advancePO(p.id))}>{nb[0]}</Btn>}
-                  {p.status === "Received" && <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700"><CheckCircle2 size={16} />Đã cộng vào tồn kho</span>}
+                  {p.status === "Received" && <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700"><CheckCircle2 size={16} />Added to inventory</span>}
                 </div>
               </div>
             );
@@ -774,14 +774,14 @@ function Purchasing({ outlet, pos, receipts, advancePO, updatePOLine, removePOLi
         </div>
       </Card>
 
-      <Card title="Lịch sử nhận hàng (Goods Receipt)" icon={Truck}>
-        {receipts.length === 0 ? <p className="px-5 py-6 text-sm text-stone-500">Chưa có phiếu nhận hàng trong phiên demo này.</p> : (
+      <Card title="Goods receipt history" icon={Truck}>
+        {receipts.length === 0 ? <p className="px-5 py-6 text-sm text-stone-500">No goods receipts in this demo session yet.</p> : (
           <ul className="divide-y divide-black/5">
             {receipts.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-sm">
-                <div><b>{r.id}</b> · {r.poId} · {outletName(r.outletId)} · {new Date(r.at).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}
+                <div><b>{r.id}</b> · {r.poId} · {outletName(r.outletId)} · {new Date(r.at).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
                   <div className="text-xs text-stone-500">{r.lines.map((l) => `${ing(l.ingId).name}: ${qty(l.received)}/${qty(l.ordered)} ${ing(l.ingId).unit}`).join(" · ")}</div></div>
-                <Btn small variant="ghost" icon={ArrowRight} onClick={() => go("inventory")}>Xem tồn kho</Btn>
+                <Btn small variant="ghost" icon={ArrowRight} onClick={() => go("inventory")}>View inventory</Btn>
               </li>
             ))}
           </ul>
@@ -798,22 +798,22 @@ function ReceiptModal({ po, onClose, onConfirm }) {
   useEffect(() => { const f = (e) => e.key === "Escape" && onClose(); addEventListener("keydown", f); return () => removeEventListener("keydown", f); }, []);
   return (
     <div className="fixed inset-0 z-40 grid place-items-center bg-black/50 p-4" onClick={onClose}>
-      <div className="w-full max-w-xl rounded-xl bg-white shadow-2xl" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Nhận hàng">
+      <div className="w-full max-w-xl rounded-xl bg-white shadow-2xl" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Goods receipt">
         <div className="flex items-start justify-between gap-3 border-b border-black/10 px-5 py-4">
-          <div><h3 className="flex items-center gap-2 text-lg font-bold"><PackageCheck size={20} className="text-brick" />Nhận hàng {po.id}</h3>
-            <p className="text-sm text-stone-500">{sup(po.supplierId).name} → {outletName(po.outletId)}. Nhập số lượng thực nhận, hệ thống sẽ cộng vào tồn khả dụng.</p></div>
-          <button onClick={onClose} aria-label="Đóng" className="grid h-9 w-9 flex-none place-items-center rounded-md hover:bg-stone-100"><X size={18} /></button>
+          <div><h3 className="flex items-center gap-2 text-lg font-bold"><PackageCheck size={20} className="text-brick" />Receive goods {po.id}</h3>
+            <p className="text-sm text-stone-500">{sup(po.supplierId).name} → {outletName(po.outletId)}. Enter the quantity actually received; it will be added to usable stock.</p></div>
+          <button onClick={onClose} aria-label="Close" className="grid h-9 w-9 flex-none place-items-center rounded-md hover:bg-stone-100"><X size={18} /></button>
         </div>
         <div className="space-y-3 p-5">
           {po.lines.map((l, i) => {
             const g = ing(l.ingId); const d = vals[i] - l.qty;
             return (
               <div key={i} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-stone-50 p-3">
-                <div><div className="font-semibold">{g.name}</div><div className="text-xs text-stone-500">Đặt {qty(l.qty, g.unit)}</div></div>
+                <div><div className="font-semibold">{g.name}</div><div className="text-xs text-stone-500">Ordered {qty(l.qty, g.unit)}</div></div>
                 <div className="flex items-center gap-2">
-                  {d !== 0 && <span className={`text-xs font-semibold ${d < 0 ? "text-brick" : "text-amber-700"}`}>{d < 0 ? `Thiếu ${qty(-d)}` : `Dư ${qty(d)}`}</span>}
+                  {d !== 0 && <span className={`text-xs font-semibold ${d < 0 ? "text-brick" : "text-amber-700"}`}>{d < 0 ? `Short ${qty(-d)}` : `Over ${qty(d)}`}</span>}
                   <input type="number" min="0" step="any" autoFocus={i === 0} value={vals[i]} onChange={(e) => setVals((v) => v.map((x, j) => (j === i ? Math.max(0, Number(e.target.value) || 0) : x)))}
-                    aria-label={`Thực nhận ${g.name}`} className="h-11 w-28 rounded-lg border border-black/15 bg-white px-3 text-right text-base font-bold focus:border-brick focus:outline-none focus:ring-2 focus:ring-brick/30" />
+                    aria-label={`Received ${g.name}`} className="h-11 w-28 rounded-lg border border-black/15 bg-white px-3 text-right text-base font-bold focus:border-brick focus:outline-none focus:ring-2 focus:ring-brick/30" />
                   <span className="w-6 text-sm text-stone-500">{g.unit}</span>
                 </div>
               </div>
@@ -821,8 +821,8 @@ function ReceiptModal({ po, onClose, onConfirm }) {
           })}
         </div>
         <div className="flex justify-end gap-2 border-t border-black/10 px-5 py-4">
-          <Btn variant="ghost" onClick={onClose}>Hủy</Btn>
-          <Btn variant="accent" icon={CheckCircle2} onClick={() => onConfirm(vals)}>Xác nhận nhận hàng</Btn>
+          <Btn variant="ghost" onClick={onClose}>Cancel</Btn>
+          <Btn variant="accent" icon={CheckCircle2} onClick={() => onConfirm(vals)}>Confirm receipt</Btn>
         </div>
       </div>
     </div>
@@ -835,19 +835,19 @@ function Placeholder({ item }) {
     <div className="grid min-h-[60vh] place-items-center rounded-xl bg-white p-8 text-center ring-1 ring-black/10">
       <div>
         <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-stoneb"><item.icon size={30} className="text-brick" /></div>
-        <h2 className="mt-5 text-[32px] font-bold leading-tight">Đang cập nhật</h2>
-        <p className="mx-auto mt-2 max-w-md text-stone-500">Module {item.label} sẽ được hoàn thiện ở bước tiếp theo của prototype.</p>
+        <h2 className="mt-5 text-[32px] font-bold leading-tight">Coming soon</h2>
+        <p className="mx-auto mt-2 max-w-md text-stone-500">The {item.label} module will be completed in the next prototype phase.</p>
       </div>
     </div>
   );
 }
 
 /* ============================ 5. FINANCIAL REPORTS ============================ */
-const VAT_OUT = 0.08; // Giá bán đã gồm VAT 8% (giảm từ 10% theo NQ 204/2025/QH15, áp dụng đến 31/12/2026)
-// Cơ cấu doanh thu theo món (dữ liệu mẫu) để quy đổi doanh thu POS ra số ly đã bán
+const VAT_OUT = 0.08; // Selling prices include 8% VAT (reduced from 10% under Resolution 204/2025/QH15, valid until 31/12/2026)
+// Revenue mix by drink (sample data), used to convert POS revenue into cups sold
 const MIX = { O1: { MT: 0.5, ML: 0.25, CF: 0.25 }, O2: { MT: 0.45, ML: 0.35, CF: 0.2 } };
 const cupCost = (mId) => RECIPES[mId].reduce((a, r) => a + r.qty * unitPrice(r.ingId), 0);
-const pct = (n) => (n * 100).toLocaleString("vi-VN", { maximumFractionDigits: 1 }) + "%";
+const pct = (n) => (n * 100).toLocaleString("en-US", { maximumFractionDigits: 1 }) + "%";
 
 function Finance({ outlet, forecast, pos, go }) {
   const [period, setPeriod] = useState("7d");
@@ -884,21 +884,21 @@ function Finance({ outlet, forecast, pos, go }) {
   const spendTotal = spend.reduce((a, x) => a + x.received + x.committed, 0);
 
   const kpis = [
-    { label: "Doanh thu thuần ước tính", value: mVnd(T.net), sub: `Doanh thu gồm VAT ${mVnd(T.gross)}`, icon: Wallet },
-    { label: "Giá vốn hàng bán (COGS)", value: mVnd(T.cogs), sub: "Định lượng × giá nhập nguyên liệu", icon: Calculator },
-    { label: "Lợi nhuận gộp", value: mVnd(T.gp), sub: `Biên lợi nhuận gộp ${pct(T.net ? T.gp / T.net : 0)}`, icon: TrendingUp },
-    { label: "Food Cost %", value: pct(T.fc), sub: T.fc <= TARGET ? `Trong ngưỡng mục tiêu ${pct(TARGET)}` : `Vượt ngưỡng mục tiêu ${pct(TARGET)}`, icon: PieChart, alert: T.fc > TARGET },
+    { label: "Estimated net revenue", value: mVnd(T.net), sub: `Revenue incl. VAT ${mVnd(T.gross)}`, icon: Wallet },
+    { label: "Cost of goods sold (COGS)", value: mVnd(T.cogs), sub: "Recipe quantity × ingredient cost", icon: Calculator },
+    { label: "Gross profit", value: mVnd(T.gp), sub: `Gross margin ${pct(T.net ? T.gp / T.net : 0)}`, icon: TrendingUp },
+    { label: "Food Cost %", value: pct(T.fc), sub: T.fc <= TARGET ? `Within ${pct(TARGET)} target` : `Above ${pct(TARGET)} target`, icon: PieChart, alert: T.fc > TARGET },
   ];
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex gap-1 rounded-lg bg-white p-1 ring-1 ring-black/10">
-          {[["7d", "7 ngày qua (thực tế)"], ["tmr", "Ngày mai (theo dự báo)"]].map(([id, l]) => (
+          {[["7d", "Last 7 days (actual)"], ["tmr", "Tomorrow (forecast)"]].map(([id, l]) => (
             <button key={id} onClick={() => setPeriod(id)} className={`min-h-[40px] rounded-md px-4 text-sm font-semibold ${period === id ? "bg-ink text-white" : "text-stone-600 hover:bg-stone-100"}`}>{l}</button>
           ))}
         </div>
-        {period === "tmr" && <Btn small variant="ghost" icon={BrainCircuit} onClick={() => go("forecast")}>Chỉnh dự báo</Btn>}
+        {period === "tmr" && <Btn small variant="ghost" icon={BrainCircuit} onClick={() => go("forecast")}>Edit forecast</Btn>}
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -911,15 +911,15 @@ function Finance({ outlet, forecast, pos, go }) {
         ))}
       </div>
 
-      <Card title="Lãi gộp theo món" icon={ChefHat}>
+      <Card title="Gross profit by drink" icon={ChefHat}>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-stone-50"><tr><Th>Món</Th><Th r>Số ly</Th><Th r>Doanh thu thuần</Th><Th r>Giá vốn / ly</Th><Th r>COGS</Th><Th r>Lợi nhuận gộp</Th><Th>Food Cost %</Th></tr></thead>
+            <thead className="bg-stone-50"><tr><Th>Drink</Th><Th r>Cups</Th><Th r>Net revenue</Th><Th r>Cost / cup</Th><Th r>COGS</Th><Th r>Gross profit</Th><Th>Food Cost %</Th></tr></thead>
             <tbody className="divide-y divide-black/5">
               {items.map((i) => (
                 <tr key={i.m.id}>
-                  <Td><div className="font-semibold">{i.m.name}</div><div className="text-xs text-stone-500">Giá bán {vnd(i.m.price)}</div></Td>
-                  <Td r>{i.cups.toLocaleString("vi-VN")}</Td>
+                  <Td><div className="font-semibold">{i.m.name}</div><div className="text-xs text-stone-500">Price {vnd(i.m.price)}</div></Td>
+                  <Td r>{i.cups.toLocaleString("en-US")}</Td>
                   <Td r>{vnd(i.net)}</Td>
                   <Td r className="text-stone-500">{vnd(cupCost(i.m.id))}</Td>
                   <Td r>{vnd(i.cogs)}</Td>
@@ -927,16 +927,16 @@ function Finance({ outlet, forecast, pos, go }) {
                   <Td><div className="flex items-center gap-2"><div className="relative h-2 w-28 rounded-full bg-stone-100"><div className={`absolute inset-y-0 left-0 rounded-full ${i.fc > TARGET ? "bg-brick" : "bg-ink"}`} style={{ width: `${Math.min(100, (i.fc / 0.5) * 100)}%` }} /><div className="absolute -top-1 h-4 w-0.5 bg-stone-400" style={{ left: `${(TARGET / 0.5) * 100}%` }} /></div><span className="font-semibold">{pct(i.fc)}</span></div></Td>
                 </tr>
               ))}
-              <tr className="bg-stone-50 font-bold"><Td>Tổng</Td><Td r>{items.reduce((a, i) => a + i.cups, 0).toLocaleString("vi-VN")}</Td><Td r>{vnd(T.net)}</Td><Td r /><Td r>{vnd(T.cogs)}</Td><Td r>{vnd(T.gp)}</Td><Td>{pct(T.fc)}</Td></tr>
+              <tr className="bg-stone-50 font-bold"><Td>Total</Td><Td r>{items.reduce((a, i) => a + i.cups, 0).toLocaleString("en-US")}</Td><Td r>{vnd(T.net)}</Td><Td r /><Td r>{vnd(T.cogs)}</Td><Td r>{vnd(T.gp)}</Td><Td>{pct(T.fc)}</Td></tr>
             </tbody>
           </table>
         </div>
-        <p className="border-t border-black/10 px-5 py-3 text-xs text-stone-500">Doanh thu thuần = giá bán đã gồm VAT 8% chia 1,08. Vạch xám là ngưỡng Food Cost mục tiêu 30%. {period === "7d" ? "Số ly 7 ngày quy đổi từ doanh thu POS theo cơ cấu món mẫu." : "Số ly lấy từ tab AI Forecast."}</p>
+        <p className="border-t border-black/10 px-5 py-3 text-xs text-stone-500">Net revenue = VAT-inclusive price (8%) divided by 1.08. The grey marker is the 30% Food Cost target. {period === "7d" ? "7-day cups are derived from POS revenue using a sample drink mix." : "Cups come from the AI Forecast tab."}</p>
       </Card>
 
       <div className="grid gap-6 lg:grid-cols-5">
-        <Card title="Chi phí mua hàng theo nhà cung cấp" icon={Truck} className="lg:col-span-3"
-          right={<span className="flex flex-wrap gap-3 text-xs text-stone-500"><span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm bg-ink" />Đã nhận</span><span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm bg-brick" />Đã duyệt / gửi</span><span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm bg-stone-300" />Nháp</span></span>}>
+        <Card title="Purchasing spend by supplier" icon={Truck} className="lg:col-span-3"
+          right={<span className="flex flex-wrap gap-3 text-xs text-stone-500"><span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm bg-ink" />Received</span><span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm bg-brick" />Approved / sent</span><span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-sm bg-stone-300" />Draft</span></span>}>
           <div className="space-y-5 p-5">
             {spend.map((x) => (
               <div key={x.s.id}>
@@ -945,26 +945,26 @@ function Finance({ outlet, forecast, pos, go }) {
                   <span className="font-bold">{vnd(x.total)}</span>
                 </div>
                 <div className="flex h-7 overflow-hidden rounded-md bg-stone-100">
-                  <div className="bg-ink" style={{ width: `${(x.received / maxSpend) * 100}%` }} title={`Đã nhận ${vnd(x.received)}`} />
-                  <div className="bg-brick" style={{ width: `${(x.committed / maxSpend) * 100}%` }} title={`Đã duyệt/gửi ${vnd(x.committed)}`} />
-                  <div className="bg-stone-300" style={{ width: `${(x.draft / maxSpend) * 100}%` }} title={`Nháp ${vnd(x.draft)}`} />
+                  <div className="bg-ink" style={{ width: `${(x.received / maxSpend) * 100}%` }} title={`Received ${vnd(x.received)}`} />
+                  <div className="bg-brick" style={{ width: `${(x.committed / maxSpend) * 100}%` }} title={`Approved/sent ${vnd(x.committed)}`} />
+                  <div className="bg-stone-300" style={{ width: `${(x.draft / maxSpend) * 100}%` }} title={`Draft ${vnd(x.draft)}`} />
                 </div>
-                <div className="mt-1 text-xs text-stone-500">Đã nhận {vnd(x.received)} · Đã duyệt/gửi {vnd(x.committed)}{x.draft ? ` · Nháp ${vnd(x.draft)}` : ""}</div>
+                <div className="mt-1 text-xs text-stone-500">Received {vnd(x.received)} · Approved/sent {vnd(x.committed)}{x.draft ? ` · Draft ${vnd(x.draft)}` : ""}</div>
               </div>
             ))}
           </div>
-          <p className="border-t border-black/10 px-5 py-3 text-xs text-stone-500">Lấy trực tiếp từ PO ở tab Purchasing (giá chưa VAT). PO đã nhận tính theo số lượng thực nhận. Tổng cam kết (đã nhận + duyệt/gửi): <b className="text-ink">{vnd(spendTotal)}</b></p>
+          <p className="border-t border-black/10 px-5 py-3 text-xs text-stone-500">Pulled directly from POs in the Purchasing tab (prices excl. VAT). Received POs use actual received quantities. Total committed (received + approved/sent): <b className="text-ink">{vnd(spendTotal)}</b></p>
         </Card>
 
-        <Card title="So sánh theo outlet" icon={Store} className="lg:col-span-2">
+        <Card title="Outlet comparison" icon={Store} className="lg:col-span-2">
           <ul className="divide-y divide-black/5">
             {byOutlet.map((r) => (
               <li key={r.o} className="px-5 py-4">
                 <div className="flex items-baseline justify-between"><span className="font-semibold">{outletName(r.o)}</span><span className={`text-sm font-bold ${r.cogs / r.net > TARGET ? "text-brick" : ""}`}>Food Cost {pct(r.net ? r.cogs / r.net : 0)}</span></div>
                 <div className="mt-2 grid grid-cols-3 gap-2 text-sm">
-                  <div><div className="text-xs text-stone-500">Doanh thu thuần</div><div className="font-semibold">{mVnd(r.net)}</div></div>
+                  <div><div className="text-xs text-stone-500">Net revenue</div><div className="font-semibold">{mVnd(r.net)}</div></div>
                   <div><div className="text-xs text-stone-500">COGS</div><div className="font-semibold">{mVnd(r.cogs)}</div></div>
-                  <div><div className="text-xs text-stone-500">Lãi gộp</div><div className="font-semibold">{mVnd(r.net - r.cogs)}</div></div>
+                  <div><div className="text-xs text-stone-500">Gross profit</div><div className="font-semibold">{mVnd(r.net - r.cogs)}</div></div>
                 </div>
               </li>
             ))}
@@ -974,7 +974,7 @@ function Finance({ outlet, forecast, pos, go }) {
 
       <div className="flex gap-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200">
         <Info size={18} className="mt-0.5 flex-none" />
-        <p><b>Lưu ý:</b> Số liệu dựa trên dữ liệu bán hàng và nhập kho được ghi nhận trên hệ thống, chưa bao gồm công nợ, tài sản và các chi phí vận hành khác (nhân sự, mặt bằng, khấu hao). Đây là báo cáo quản trị, không thay thế báo cáo tài chính chính thức.</p>
+        <p><b>Note:</b> Figures are based on sales and goods receipt data recorded in the system and do not include payables, receivables, assets or other operating expenses (labor, rent, depreciation). This is a management report and does not replace official financial statements.</p>
       </div>
     </div>
   );
@@ -982,42 +982,42 @@ function Finance({ outlet, forecast, pos, go }) {
 
 /* ============================ 6. TAX & COMPLIANCE ============================ */
 const SUP_TAX = { S1: "0316 452 781", S2: "0315 908 264", S3: "0317 220 539" };
-const VAT_IN = { BT: 0.08, FM: 0.05, TP: 0.08, SG: 0.05, MP: 0.08 }; // thuế suất HĐ mua vào (mẫu)
-const SUP_INVOICES = { S1: false, S2: true, S3: true }; // mô phỏng: Trà Việt Co. chưa xuất hóa đơn
+const VAT_IN = { BT: 0.08, FM: 0.05, TP: 0.08, SG: 0.05, MP: 0.08 }; // input invoice VAT rates (sample)
+const SUP_INVOICES = { S1: false, S2: true, S3: true }; // simulated: Tra Viet Co. has not issued an invoice yet
 const fullDate = (t) => { const d = new Date(t); return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`; };
 const workday = (d) => { while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1); return d; };
 
 let dlNs = null;
-try { window.claude?.use?.("downloads").then((n) => { dlNs = n; }).catch(() => {}); } catch { /* chạy ngoài Claude */ }
+try { window.claude?.use?.("downloads").then((n) => { dlNs = n; }).catch(() => {}); } catch { /* running outside Claude */ }
 
 function Tax({ outlet, pos, recon, setRecon, notify, go }) {
   const ids = outlet === "ALL" ? OUTLETS.map((o) => o.id) : [outlet];
   const [copied, setCopied] = useState(false);
   const now = new Date(); const y = now.getFullYear(); const m = now.getMonth();
-  const periodLabel = `Tháng ${String(m + 1).padStart(2, "0")}/${y}`;
+  const periodLabel = `${now.toLocaleString("en-US", { month: "long" })} ${y}`;
 
-  // Hóa đơn bán ra: 1 HĐ điện tử khởi tạo từ máy tính tiền / outlet / ngày
+  // Sales invoices: 1 POS-generated e-invoice per outlet per day
   let no = 1201;
   const outRows = REVENUE_7D.flatMap((d) => OUTLETS.map((o) => {
     const rev = d[o.id]; const inv = d.d === -4 && o.id === "O2" ? rev - 350000 : rev;
     const net = Math.round(inv / (1 + VAT_OUT));
     return { id: `OUT-${o.id}-${d.d}`, outletId: o.id, serial: "1C26MSP", no: String(no++).padStart(8, "0"), date: dayOffset(d.d),
-      buyer: "Khách lẻ (tổng hợp cuối ngày)", posGross: rev, invGross: inv, net, vat: inv - net, rate: VAT_OUT,
-      check: Math.abs(rev - inv) < 1 ? "ok" : "mismatch", note: Math.abs(rev - inv) < 1 ? "Khớp doanh thu POS" : `Lệch ${vnd(rev - inv)} so với POS` };
+      buyer: "Walk-in customers (end-of-day summary)", posGross: rev, invGross: inv, net, vat: inv - net, rate: VAT_OUT,
+      check: Math.abs(rev - inv) < 1 ? "ok" : "mismatch", note: Math.abs(rev - inv) < 1 ? "Matches POS revenue" : `${vnd(rev - inv)} short of POS revenue` };
   })).filter((r) => ids.includes(r.outletId));
 
-  // Hóa đơn mua vào: từ PO đã nhận hàng
+  // Purchase invoices: from received POs
   const inRows = pos.filter((p) => p.status === "Received" && ids.includes(p.outletId)).map((p) => {
     const recvNet = p.lines.reduce((a, l) => a + (l.received ?? l.qty) * l.price, 0);
     const has = SUP_INVOICES[p.supplierId];
-    const invNet = p.lines.reduce((a, l) => a + l.qty * l.price, 0); // NCC xuất HĐ theo số lượng đặt
+    const invNet = p.lines.reduce((a, l) => a + l.qty * l.price, 0); // supplier invoices the ordered quantity
     const base = has ? invNet : recvNet;
     const vat = Math.round(p.lines.reduce((a, l) => a + (has ? l.qty : l.received ?? l.qty) * l.price * VAT_IN[l.ingId], 0));
     const seed = [...p.id].reduce((a, c) => a + c.charCodeAt(0), 0);
     const check = !has ? "missing" : Math.abs(invNet - recvNet) > 1 ? "mismatch" : "ok";
     return { id: "IN-" + p.id, po: p, outletId: p.outletId, s: sup(p.supplierId), serial: has ? "1C26T" + p.supplierId : "", no: has ? String(seed * 37).padStart(8, "0") : "",
       date: p.receivedAt || p.createdAt, recvNet, invNet: has ? invNet : 0, net: base, vat, rates: [...new Set(p.lines.map((l) => VAT_IN[l.ingId] * 100))].join("/") + "%", check,
-      note: check === "missing" ? "NCC chưa xuất hóa đơn" : check === "mismatch" ? `HĐ ${vnd(invNet)} ≠ thực nhận ${vnd(recvNet)}` : "Khớp phiếu nhận hàng" };
+      note: check === "missing" ? "Supplier has not issued an invoice" : check === "mismatch" ? `Invoice ${vnd(invNet)} ≠ received ${vnd(recvNet)}` : "Matches goods receipt" };
   });
 
   const outVat = outRows.reduce((a, r) => a + r.vat, 0);
@@ -1027,61 +1027,61 @@ function Tax({ outlet, pos, recon, setRecon, notify, go }) {
   const done = all.filter((r) => recon[r.id]).length;
   const issues = all.filter((r) => recon[r.id] === "issue").length;
   const mark = (id, v) => setRecon((x) => ({ ...x, [id]: x[id] === v ? undefined : v }));
-  const confirmMatched = () => { const add = {}; all.forEach((r) => { if (r.check === "ok" && !recon[r.id]) add[r.id] = "valid"; }); setRecon((x) => ({ ...x, ...add })); notify(`Đã xác nhận hợp lệ ${Object.keys(add).length} chứng từ khớp`); };
+  const confirmMatched = () => { const add = {}; all.forEach((r) => { if (r.check === "ok" && !recon[r.id]) add[r.id] = "valid"; }); setRecon((x) => ({ ...x, ...add })); notify(`Marked ${Object.keys(add).length} matching documents as valid`); };
 
   const prevM = new Date(y, m - 1, 1);
   const deadlines = [
-    { t: `Tờ khai thuế GTGT tháng ${prevM.getMonth() + 1}/${prevM.getFullYear()}`, d: workday(new Date(y, m, 20)), sub: "Kê khai theo tháng, mẫu 01/GTGT" },
-    { t: `Tờ khai thuế GTGT tháng ${m + 1}/${y}`, d: workday(new Date(y, m + 1, 20)), sub: "Dữ liệu kỳ này đang được tổng hợp bên dưới" },
-    { t: `Tạm nộp thuế TNDN quý ${Math.floor(m / 3) + 1}/${y}`, d: workday(new Date(y, Math.floor(m / 3) * 3 + 3, 30)), sub: "Không cần nộp tờ khai tạm tính" },
-    { t: `Quyết toán thuế TNDN năm ${y}`, d: workday(new Date(y + 1, 2, 31)), sub: "Kèm báo cáo tài chính năm" },
+    { t: `VAT return for ${prevM.toLocaleString("en-US", { month: "long" })} ${prevM.getFullYear()}`, d: workday(new Date(y, m, 20)), sub: "Monthly filing, Form 01/GTGT" },
+    { t: `VAT return for ${now.toLocaleString("en-US", { month: "long" })} ${y}`, d: workday(new Date(y, m + 1, 20)), sub: "This period's data is compiled below" },
+    { t: `Provisional CIT payment, Q${Math.floor(m / 3) + 1} ${y}`, d: workday(new Date(y, Math.floor(m / 3) * 3 + 3, 30)), sub: "No provisional return required" },
+    { t: `Annual CIT finalization, ${y}`, d: workday(new Date(y + 1, 2, 31)), sub: "Filed with annual financial statements" },
   ].filter((x) => x.d >= dayOffset(0)).slice(0, 3);
 
-  const STATUS = { valid: ["Hợp lệ", "bg-emerald-50 text-emerald-700 ring-emerald-200"], issue: ["Thiếu HĐ / Sai lệch", "bg-brick/10 text-brick ring-brick/30"] };
-  const CHECK = { ok: ["Khớp", "text-emerald-700"], mismatch: ["Sai lệch", "text-brick"], missing: ["Thiếu hóa đơn", "text-brick"] };
+  const STATUS = { valid: ["Valid", "bg-emerald-50 text-emerald-700 ring-emerald-200"], issue: ["Missing Invoice / Discrepancy", "bg-brick/10 text-brick ring-brick/30"] };
+  const CHECK = { ok: ["Matched", "text-emerald-700"], mismatch: ["Discrepancy", "text-brick"], missing: ["Missing invoice", "text-brick"] };
   const ReconCell = ({ r }) => (
-    <div className="flex items-center gap-1.5 whitespace-nowrap">
+    <div className="flex min-w-[150px] flex-col items-start gap-1.5 whitespace-nowrap">
       {recon[r.id] ? <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset ${STATUS[recon[r.id]][1]}`}>{STATUS[recon[r.id]][0]}</span>
-        : <span className="text-xs text-stone-400">Chưa đối chiếu</span>}
+        : <span className="text-xs text-stone-400">Not reconciled</span>}
       <span className="flex gap-1">
-        <button onClick={() => mark(r.id, "valid")} title="Xác nhận hợp lệ" aria-label="Xác nhận hợp lệ" className={`grid h-8 w-8 place-items-center rounded-md ring-1 ${recon[r.id] === "valid" ? "bg-emerald-600 text-white ring-emerald-600" : "text-emerald-700 ring-black/10 hover:bg-emerald-50"}`}><CheckCircle2 size={15} /></button>
-        <button onClick={() => mark(r.id, "issue")} title="Đánh dấu thiếu hóa đơn / sai lệch" aria-label="Đánh dấu sai lệch" className={`grid h-8 w-8 place-items-center rounded-md ring-1 ${recon[r.id] === "issue" ? "bg-brick text-white ring-brick" : "text-brick ring-black/10 hover:bg-brick/5"}`}><AlertTriangle size={15} /></button>
+        <button onClick={() => mark(r.id, "valid")} title="Confirm as valid" aria-label="Confirm as valid" className={`grid h-8 w-8 place-items-center rounded-md ring-1 ${recon[r.id] === "valid" ? "bg-emerald-600 text-white ring-emerald-600" : "text-emerald-700 ring-black/10 hover:bg-emerald-50"}`}><CheckCircle2 size={15} /></button>
+        <button onClick={() => mark(r.id, "issue")} title="Flag missing invoice / discrepancy" aria-label="Flag discrepancy" className={`grid h-8 w-8 place-items-center rounded-md ring-1 ${recon[r.id] === "issue" ? "bg-brick text-white ring-brick" : "text-brick ring-black/10 hover:bg-brick/5"}`}><AlertTriangle size={15} /></button>
       </span>
     </div>
   );
 
   const buildCSV = () => {
     const q = (v) => { const s = String(v ?? ""); return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-    const st = (r) => (recon[r.id] === "valid" ? "Hợp lệ" : recon[r.id] === "issue" ? "Thiếu HĐ/Sai lệch" : "Chưa đối chiếu");
+    const st = (r) => (recon[r.id] === "valid" ? "Valid" : recon[r.id] === "issue" ? "Missing Invoice / Discrepancy" : "Not reconciled");
     const L = [];
-    L.push(["StockPilot AI - Dữ liệu hỗ trợ kê khai thuế GTGT"], ["Kỳ tính thuế", periodLabel], ["Phạm vi", outlet === "ALL" ? "Tất cả outlet" : outletName(outlet)], ["Ngày xuất", fullDate(Date.now())], []);
-    L.push(["I. BẢNG KÊ HÓA ĐƠN HÀNG HÓA, DỊCH VỤ BÁN RA"]);
-    L.push(["STT", "Outlet", "Ký hiệu HĐ", "Số HĐ", "Ngày lập", "Người mua", "MST người mua", "Doanh thu chưa thuế", "Thuế suất", "Thuế GTGT", "Tổng thanh toán", "Kết quả hệ thống", "Trạng thái đối chiếu"]);
+    L.push(["StockPilot AI - VAT Filing Support Data"], ["Tax period", periodLabel], ["Scope", outlet === "ALL" ? "All outlets" : outletName(outlet)], ["Export date", fullDate(Date.now())], []);
+    L.push(["I. SCHEDULE OF SALES INVOICES (OUTPUT VAT)"]);
+    L.push(["No.", "Outlet", "Invoice series", "Invoice no.", "Issue date", "Buyer", "Buyer tax ID", "Revenue excl. VAT", "VAT rate", "VAT amount", "Total incl. VAT", "System check", "Reconciliation status"]);
     outRows.forEach((r, i) => L.push([i + 1, outletName(r.outletId), r.serial, r.no, fullDate(r.date), r.buyer, "", r.net, "8%", r.vat, r.invGross, r.note, st(r)]));
-    L.push(["", "", "", "", "", "", "Tổng cộng", outRows.reduce((a, r) => a + r.net, 0), "", outVat, outRows.reduce((a, r) => a + r.invGross, 0)], []);
-    L.push(["II. BẢNG KÊ HÓA ĐƠN HÀNG HÓA, DỊCH VỤ MUA VÀO"]);
-    L.push(["STT", "Outlet", "Ký hiệu HĐ", "Số HĐ", "Ngày", "Người bán", "MST người bán", "Giá trị chưa thuế", "Thuế suất", "Thuế GTGT", "Số PO", "Kết quả hệ thống", "Trạng thái đối chiếu"]);
+    L.push(["", "", "", "", "", "", "Total", outRows.reduce((a, r) => a + r.net, 0), "", outVat, outRows.reduce((a, r) => a + r.invGross, 0)], []);
+    L.push(["II. SCHEDULE OF PURCHASE INVOICES (INPUT VAT)"]);
+    L.push(["No.", "Outlet", "Invoice series", "Invoice no.", "Date", "Seller", "Seller tax ID", "Value excl. VAT", "VAT rate", "VAT amount", "PO no.", "System check", "Reconciliation status"]);
     inRows.forEach((r, i) => L.push([i + 1, outletName(r.outletId), r.serial, r.no, fullDate(r.date), r.s.name, SUP_TAX[r.s.id], r.net, r.rates, r.vat, r.po.id, r.note, st(r)]));
-    L.push(["", "", "", "", "", "", "Tổng cộng", inRows.reduce((a, r) => a + r.net, 0), "", inVatAll], []);
-    L.push(["III. TỔNG HỢP"], ["Thuế GTGT đầu ra", outVat], ["Thuế GTGT đầu vào đã đối chiếu hợp lệ (đủ điều kiện khấu trừ)", inVatOk], ["Thuế GTGT đầu vào chưa đối chiếu / có sai lệch", inVatAll - inVatOk], ["Thuế GTGT ước tính phải nộp", outVat - inVatOk], []);
-    L.push(["Lưu ý: Dữ liệu do hệ thống tổng hợp và đối chiếu, kế toán cần rà soát trước khi nộp tờ khai chính thức."]);
+    L.push(["", "", "", "", "", "", "Total", inRows.reduce((a, r) => a + r.net, 0), "", inVatAll], []);
+    L.push(["III. SUMMARY"], ["Output VAT", outVat], ["Input VAT reconciled as valid (deductible)", inVatOk], ["Input VAT not reconciled / with discrepancies", inVatAll - inVatOk], ["Estimated VAT payable", outVat - inVatOk], []);
+    L.push(["Note: This data is compiled and reconciled by the system only. An accountant must review it before submitting the official tax return."]);
     return "﻿" + L.map((r) => r.map(q).join(",")).join("\r\n");
   };
-  const filename = `StockPilot_KeKhai_GTGT_${String(m + 1).padStart(2, "0")}-${y}.csv`;
+  const filename = `StockPilot_VAT_Filing_${String(m + 1).padStart(2, "0")}-${y}.csv`;
   const exportCSV = async () => {
     const data = buildCSV();
     if (dlNs) {
-      try { await dlNs.save({ filename, data }); notify(`Đã tải ${filename}`); return; }
-      catch (e) { if (e?.code === "declined") { notify("Đã hủy tải file"); return; } }
+      try { await dlNs.save({ filename, data }); notify(`Downloaded ${filename}`); return; }
+      catch (e) { if (e?.code === "declined") { notify("Download cancelled"); return; } }
     }
     try {
       const url = URL.createObjectURL(new Blob([data], { type: "text/csv;charset=utf-8" }));
       const a = document.createElement("a"); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
-      notify(`Đã xuất ${filename}. Nếu trình duyệt chặn tải, dùng nút Sao chép CSV.`);
-    } catch { notify("Không tải được file ở đây, hãy dùng nút Sao chép CSV."); }
+      notify(`Exported ${filename}. If your browser blocks the download, use Copy CSV.`);
+    } catch { notify("Download is not available here. Please use Copy CSV."); }
   };
-  const copyCSV = async () => { try { await navigator.clipboard.writeText(buildCSV()); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { notify("Trình duyệt không cho sao chép"); } };
+  const copyCSV = async () => { try { await navigator.clipboard.writeText(buildCSV()); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { notify("Your browser does not allow copying"); } };
 
   return (
     <div className="space-y-6">
@@ -1091,32 +1091,32 @@ function Tax({ outlet, pos, recon, setRecon, notify, go }) {
           const left = Math.round((x.d - dayOffset(0)) / 864e5); const urgent = left <= 7;
           return (
             <div key={x.t} className={`rounded-xl p-5 ring-1 ${urgent ? "bg-brick text-white ring-brick" : "bg-white ring-black/10"}`}>
-              <div className={`flex items-center gap-2 text-sm ${urgent ? "text-white/80" : "text-stone-500"}`}><CalendarDays size={16} />Hạn nộp {fullDate(x.d)}</div>
+              <div className={`flex items-center gap-2 text-sm ${urgent ? "text-white/80" : "text-stone-500"}`}><CalendarDays size={16} />Due {fullDate(x.d)}</div>
               <div className="mt-2 font-bold leading-snug">{x.t}</div>
-              <div className="mt-3 text-[32px] font-bold leading-none">{left} <span className="text-base font-semibold">ngày</span></div>
+              <div className="mt-3 text-[32px] font-bold leading-none">{left} <span className="text-base font-semibold">day{left === 1 ? "" : "s"}</span></div>
               <div className={`mt-2 text-xs ${urgent ? "text-white/80" : "text-stone-500"}`}>{x.sub}</div>
             </div>
           );
         })}
         <div className="flex flex-col justify-between gap-3 rounded-xl bg-ink p-5 text-white">
-          <div><div className="text-sm text-white/60">Dữ liệu kê khai {periodLabel}</div>
-            <div className="mt-1 text-sm">Bảng kê HĐ bán ra, mua vào và tổng hợp VAT, kèm trạng thái đối chiếu.</div></div>
+          <div><div className="text-sm text-white/60">Filing data, {periodLabel}</div>
+            <div className="mt-1 text-sm">Sales and purchase invoice schedules plus VAT summary, with reconciliation status.</div></div>
           <div className="flex flex-wrap gap-2">
-            <button onClick={exportCSV} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-brick px-4 text-sm font-semibold hover:bg-[#a92d17] focus:outline-none focus-visible:ring-2 focus-visible:ring-white"><Download size={17} />Xuất dữ liệu kê khai (CSV)</button>
-            <button onClick={copyCSV} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-white/80 ring-1 ring-white/20 hover:bg-white/10"><Copy size={16} />{copied ? "Đã sao chép" : "Sao chép CSV"}</button>
+            <button onClick={exportCSV} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-brick px-4 text-sm font-semibold hover:bg-[#a92d17] focus:outline-none focus-visible:ring-2 focus-visible:ring-white"><Download size={17} />Export filing data (CSV)</button>
+            <button onClick={copyCSV} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-white/80 ring-1 ring-white/20 hover:bg-white/10"><Copy size={16} />{copied ? "Copied" : "Copy CSV"}</button>
           </div>
         </div>
       </div>
 
       {/* VAT summary */}
-      <Card title={`Tổng hợp thuế GTGT · ${periodLabel}`} icon={Calculator}
-        right={<div className="flex flex-wrap items-center gap-3 text-sm"><span className="text-stone-500">Đã đối chiếu <b className="text-ink">{done}/{all.length}</b>{issues ? <> · <b className="text-brick">{issues} sai lệch</b></> : ""}</span><Btn small variant="primary" icon={ClipboardCheck} onClick={confirmMatched}>Xác nhận các dòng khớp</Btn></div>}>
+      <Card title={`VAT summary · ${periodLabel}`} icon={Calculator}
+        right={<div className="flex flex-wrap items-center gap-3 text-sm"><span className="text-stone-500">Reconciled <b className="text-ink">{done}/{all.length}</b>{issues ? <> · <b className="text-brick">{issues} flagged</b></> : ""}</span><Btn small variant="primary" icon={ClipboardCheck} onClick={confirmMatched}>Confirm matched lines</Btn></div>}>
         <div className="grid grid-cols-2 divide-black/10 md:grid-cols-4 md:divide-x">
           {[
-            ["VAT đầu ra", outVat, `${outRows.length} hóa đơn bán ra`],
-            ["VAT đầu vào hợp lệ", inVatOk, "Đã xác nhận, đủ điều kiện khấu trừ"],
-            ["VAT đầu vào chờ xử lý", inVatAll - inVatOk, "Chưa đối chiếu hoặc thiếu/sai HĐ"],
-            ["VAT ước tính phải nộp", outVat - inVatOk, "Đầu ra trừ đầu vào hợp lệ"],
+            ["Output VAT", outVat, `${outRows.length} sales invoices`],
+            ["Valid input VAT", inVatOk, "Confirmed and deductible"],
+            ["Input VAT pending", inVatAll - inVatOk, "Not reconciled or missing/incorrect invoice"],
+            ["Estimated VAT payable", outVat - inVatOk, "Output minus valid input"],
           ].map(([l, v, s], i) => (
             <div key={l} className="p-5">
               <div className="text-sm text-stone-500">{l}</div>
@@ -1127,10 +1127,10 @@ function Tax({ outlet, pos, recon, setRecon, notify, go }) {
         </div>
       </Card>
 
-      <Card title="Hóa đơn bán ra (Output VAT)" icon={Receipt}>
+      <Card title="Sales invoices (Output VAT)" icon={Receipt}>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-stone-50"><tr><Th>Ngày</Th><Th>Outlet</Th><Th>Ký hiệu · Số HĐ</Th><Th r>Doanh thu POS</Th><Th r>Chưa thuế</Th><Th r>VAT 8%</Th><Th>Kiểm tra</Th><Th>Đối chiếu</Th></tr></thead>
+            <thead className="bg-stone-50"><tr><Th>Date</Th><Th>Outlet</Th><Th>Series · Invoice no.</Th><Th r>POS revenue</Th><Th r>Excl. VAT</Th><Th r>VAT 8%</Th><Th>System check</Th><Th>Reconciliation</Th></tr></thead>
             <tbody className="divide-y divide-black/5">
               {outRows.map((r) => (
                 <tr key={r.id} className={r.check !== "ok" ? "bg-brick/[.04]" : ""}>
@@ -1147,23 +1147,23 @@ function Tax({ outlet, pos, recon, setRecon, notify, go }) {
             </tbody>
           </table>
         </div>
-        <p className="border-t border-black/10 px-5 py-3 text-xs text-stone-500">Hóa đơn điện tử khởi tạo từ máy tính tiền, tổng hợp cuối ngày cho khách lẻ. Thuế suất 8% (giảm 2% theo Nghị quyết 204/2025/QH15, áp dụng đến 31/12/2026).</p>
+        <p className="border-t border-black/10 px-5 py-3 text-xs text-stone-500">POS-generated e-invoices, summarized at end of day for walk-in customers. VAT rate 8% (2% reduction under Resolution 204/2025/QH15, valid until 31/12/2026).</p>
       </Card>
 
-      <Card title="Hóa đơn mua vào (Input VAT từ PO đã nhận hàng)" icon={FileText}>
+      <Card title="Purchase invoices (Input VAT from received POs)" icon={FileText}>
         {inRows.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 px-5 py-10 text-center text-sm text-stone-500">Chưa có PO nào được nhận hàng.<Btn small variant="ghost" icon={PackageCheck} onClick={() => go("purchasing")}>Nhận hàng ở Purchasing</Btn></div>
+          <div className="flex flex-col items-center gap-3 px-5 py-10 text-center text-sm text-stone-500">No POs have been received yet.<Btn small variant="ghost" icon={PackageCheck} onClick={() => go("purchasing")}>Receive goods in Purchasing</Btn></div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-stone-50"><tr><Th>Ngày</Th><Th>Nhà cung cấp</Th><Th>Số PO</Th><Th>Ký hiệu · Số HĐ</Th><Th r>Thực nhận</Th><Th r>Trên HĐ</Th><Th r>VAT</Th><Th>Kiểm tra</Th><Th>Đối chiếu</Th></tr></thead>
+              <thead className="bg-stone-50"><tr><Th>Date</Th><Th>Supplier</Th><Th>PO no.</Th><Th>Series · Invoice no.</Th><Th r>Received value</Th><Th r>Invoiced value</Th><Th r>VAT</Th><Th>System check</Th><Th>Reconciliation</Th></tr></thead>
               <tbody className="divide-y divide-black/5">
                 {inRows.map((r) => (
                   <tr key={r.id} className={r.check !== "ok" ? "bg-brick/[.04]" : ""}>
                     <Td className="whitespace-nowrap">{fullDate(r.date)}</Td>
-                    <Td><div className="whitespace-nowrap font-semibold">{r.s.name}</div><div className="whitespace-nowrap text-xs text-stone-500">MST {SUP_TAX[r.s.id]} · {outletName(r.outletId)}</div></Td>
+                    <Td><div className="whitespace-nowrap font-semibold">{r.s.name}</div><div className="whitespace-nowrap text-xs text-stone-500">Tax ID {SUP_TAX[r.s.id]} · {outletName(r.outletId)}</div></Td>
                     <Td className="whitespace-nowrap">{r.po.id}</Td>
-                    <Td className="whitespace-nowrap">{r.no ? <><span className="text-stone-500">{r.serial} · </span><b>{r.no}</b></> : <span className="text-brick">Chưa có</span>}</Td>
+                    <Td className="whitespace-nowrap">{r.no ? <><span className="text-stone-500">{r.serial} · </span><b>{r.no}</b></> : <span className="text-brick">Not issued</span>}</Td>
                     <Td r>{vnd(r.recvNet)}</Td>
                     <Td r className={r.check === "mismatch" ? "font-semibold text-brick" : ""}>{r.invNet ? vnd(r.invNet) : "—"}</Td>
                     <Td r className="font-semibold">{vnd(r.vat)}<div className="text-xs font-normal text-stone-500">{r.rates}</div></Td>
@@ -1175,12 +1175,12 @@ function Tax({ outlet, pos, recon, setRecon, notify, go }) {
             </table>
           </div>
         )}
-        <p className="border-t border-black/10 px-5 py-3 text-xs text-stone-500">Mỗi PO ở trạng thái Đã nhận tạo một dòng. Giá trị trên HĐ là số liệu mô phỏng: NCC xuất theo số lượng đặt, riêng Trà Việt Co. chưa xuất hóa đơn. Thuế suất mẫu: sữa tươi, đường 5%; các nguyên liệu khác 8%. Chỉ VAT của dòng Hợp lệ được tính khấu trừ.</p>
+        <p className="border-t border-black/10 px-5 py-3 text-xs text-stone-500">Each Received PO creates one line. Invoiced values are simulated: suppliers invoice the ordered quantity, and Tra Viet Co. has not issued its invoice yet. Sample VAT rates: fresh milk and sugar 5%, other ingredients 8%. Only VAT on Valid lines is counted as deductible.</p>
       </Card>
 
       <div className="flex gap-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200">
         <Info size={18} className="mt-0.5 flex-none" />
-        <p><b>Lưu ý:</b> Hệ thống chỉ tổng hợp và đối chiếu dữ liệu. Kế toán cần rà soát hóa đơn, thuế suất và số liệu trước khi nộp tờ khai chính thức cho cơ quan thuế.</p>
+        <p><b>Note:</b> The system only compiles and reconciles data. An accountant must review invoices, VAT rates and figures before submitting the official return to the tax authority.</p>
       </div>
     </div>
   );
